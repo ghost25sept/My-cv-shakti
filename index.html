@@ -64,29 +64,35 @@
     /* ==========================================================
        Header / navigation
        ========================================================== */
-    .topbar{
-      position:sticky;top:0;z-index:50;
-      background:transparent;
-      border-bottom:1px solid transparent;
-      transition:background-color .35s var(--ease),border-color .35s var(--ease),backdrop-filter .35s var(--ease);
-    }
-    .topbar.is-scrolled{
-      background:rgba(247,246,243,.84);
-      border-bottom-color:var(--line);
-      -webkit-backdrop-filter:saturate(1.4) blur(16px);
-      backdrop-filter:saturate(1.4) blur(16px);
-    }
-    .progress{position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:var(--accent);transform:scaleX(var(--p,0));transform-origin:0 50%;pointer-events:none}
-    .nav{height:var(--header-h);display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .topbar{position:sticky;top:0;z-index:50;padding-top:12px;margin-bottom:calc(var(--header-h) * -1);pointer-events:none}
+    .nav{pointer-events:auto;position:relative;isolation:isolate;height:60px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 8px 0 26px;border-radius:999px}
     .brand{font-weight:750;font-size:1.08rem;letter-spacing:-.03em;color:var(--ink)}
     .brand span{color:var(--accent)}
-    .navlinks{display:flex;align-items:center;gap:clamp(18px,2.6vw,34px)}
-    .navlinks a{position:relative;padding:8px 0;font-size:.88rem;font-weight:600;color:var(--muted);transition:color .25s var(--ease)}
-    .navlinks a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .4s var(--ease)}
-    .navlinks a:hover,.navlinks a[aria-current="true"]{color:var(--ink)}
-    .navlinks a:hover::after,.navlinks a:focus-visible::after,.navlinks a[aria-current="true"]::after{transform:scaleX(1)}
 
-    .menu-btn{display:none;width:44px;height:44px;border:1px solid var(--line-strong);border-radius:12px;background:rgba(255,255,255,.7);cursor:pointer;padding:0;position:relative;color:var(--ink)}
+    /* Liquid glass layer: its own element so the mobile dropdown can blur independently */
+    .glass{
+      position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none;
+      background:linear-gradient(135deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.26) 48%,rgba(255,255,255,.5) 100%);
+      -webkit-backdrop-filter:blur(22px) saturate(190%) brightness(1.05);
+      backdrop-filter:blur(22px) saturate(190%) brightness(1.05);
+      box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 24px rgba(255,255,255,.3),0 0 0 .5px rgba(15,27,45,.09),0 1px 2px rgba(15,27,45,.06),0 14px 34px rgba(15,27,45,.12);
+      transition:box-shadow .5s var(--ease),background-color .5s var(--ease)
+    }
+    .topbar.is-scrolled .glass{box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 0 24px rgba(255,255,255,.3),0 0 0 .5px rgba(15,27,45,.1),0 2px 4px rgba(15,27,45,.07),0 18px 44px rgba(15,27,45,.17)}
+    /* rim light: bright on the top-left and bottom-right edges, like refracted glass */
+    .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,#fff,rgba(255,255,255,.12) 32%,rgba(255,255,255,.06) 68%,rgba(255,255,255,.85));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+    /* specular sheen that follows the pointer */
+    .glass::after{content:"";position:absolute;inset:0;background:radial-gradient(220px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.75),transparent 62%);opacity:0;transition:opacity .45s var(--ease)}
+    .nav:hover .glass::after{opacity:1}
+    .progress{position:absolute;left:0;bottom:0;width:100%;height:2px;background:linear-gradient(90deg,var(--accent),#7b97ff);opacity:.9;transform:scaleX(var(--p,0));transform-origin:0 50%}
+
+    .navlinks{display:flex;align-items:center;gap:2px}
+    .navlinks a{position:relative;padding:10px 16px;border-radius:999px;font-size:.88rem;font-weight:600;color:var(--muted);transition:color .3s var(--ease),background-color .35s var(--ease),box-shadow .35s var(--ease)}
+    .navlinks a:hover{color:var(--ink);background:rgba(15,27,45,.055)}
+    .navlinks a[aria-current="true"]{color:var(--ink);background:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(15,27,45,.06),0 1px 2px rgba(15,27,45,.08),0 5px 14px rgba(15,27,45,.08)}
+
+    .menu-btn{display:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(255,255,255,.6);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(15,27,45,.08),0 2px 8px rgba(15,27,45,.08);cursor:pointer;padding:0;position:relative;color:var(--ink);transition:transform .3s var(--ease),background-color .3s var(--ease)}
+    .menu-btn:active{transform:scale(.94)}
     .menu-btn span{position:absolute;left:13px;right:13px;height:2px;border-radius:2px;background:currentColor;transition:transform .35s var(--ease),opacity .2s ease}
     .menu-btn span:nth-child(1){top:16px}
     .menu-btn span:nth-child(2){top:21px}
@@ -113,7 +119,7 @@
     /* ==========================================================
        Hero
        ========================================================== */
-    .hero{position:relative;padding:clamp(48px,8vw,104px) 0 clamp(72px,10vw,128px);overflow:clip;isolation:isolate}
+    .hero{position:relative;padding:calc(clamp(48px,8vw,104px) + var(--header-h)) 0 clamp(72px,10vw,128px);overflow:clip;isolation:isolate}
     .hero::before,.hero::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none;will-change:transform}
     .hero::before{width:620px;height:620px;top:-220px;right:-160px;background:radial-gradient(circle,rgba(47,86,224,.13),transparent 66%);animation:drift 26s ease-in-out infinite alternate}
     .hero::after{width:560px;height:560px;bottom:-260px;left:-200px;background:radial-gradient(circle,rgba(205,184,140,.3),transparent 66%);animation:drift 32s ease-in-out -8s infinite alternate-reverse}
@@ -293,24 +299,20 @@
     }
 
     @media (max-width:800px){
-      :root{--header-h:66px}
+      :root{--header-h:68px}
+      .nav{height:56px;padding:0 6px 0 22px}
       .menu-btn{display:block}
       .navlinks{
-        position:absolute;top:100%;left:0;right:0;
-        flex-direction:column;align-items:stretch;gap:0;
-        padding:6px 24px 18px;
-        background:rgba(247,246,243,.97);
-        -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
-        border-bottom:1px solid var(--line);
-        box-shadow:0 20px 30px rgba(15,27,45,.08);
-        opacity:0;visibility:hidden;transform:translateY(-8px);
-        transition:opacity .3s var(--ease),transform .3s var(--ease),visibility 0s linear .3s;
+        position:absolute;top:calc(100% + 10px);left:0;right:0;
+        flex-direction:column;align-items:stretch;gap:2px;padding:10px;border-radius:26px;
+        background:linear-gradient(135deg,rgba(255,255,255,.74),rgba(255,255,255,.5));
+        -webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
+        box-shadow:inset 0 1px 1px rgba(255,255,255,.95),0 0 0 .5px rgba(15,27,45,.09),0 24px 50px rgba(15,27,45,.18);
+        opacity:0;visibility:hidden;transform:translateY(-10px) scale(.98);transform-origin:50% 0;
+        transition:opacity .3s var(--ease),transform .45s var(--ease),visibility 0s linear .45s;
       }
       .navlinks.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
-      .navlinks a{padding:15px 0;font-size:1rem;border-bottom:1px solid var(--line)}
-      .navlinks a:last-child{border-bottom:0}
-      .navlinks a::after{display:none}
-      .navlinks a[aria-current="true"]{color:var(--accent)}
+      .navlinks a{padding:14px 18px;font-size:1rem;border-radius:16px}
       .hero-grid{grid-template-columns:1fr;gap:48px}
       .profile-card{margin:0;max-width:320px}
       .contact-box{flex-direction:column;align-items:flex-start}
@@ -331,7 +333,6 @@
 
     @media (max-width:600px){
       .container{width:calc(100% - 32px)}
-      .navlinks{padding-inline:16px}
       .cards{grid-template-columns:1fr}
       .mini-card{min-height:0}
       .facts{grid-template-columns:1fr;padding:4px 22px}
@@ -349,6 +350,16 @@
       .t-item:last-child .t-body{padding-bottom:0}
       .contact-box{border-radius:22px}
       footer .container{flex-direction:column;align-items:flex-start}
+    }
+
+    /* Fallbacks: no backdrop-filter support, or the user asked for less transparency */
+    @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+      .glass{background:rgba(251,250,247,.95)}
+      @media (max-width:800px){.navlinks{background:rgba(251,250,247,.98)}}
+    }
+    @media (prefers-reduced-transparency:reduce){
+      .glass{background:#fbfaf7;-webkit-backdrop-filter:none;backdrop-filter:none}
+      @media (max-width:800px){.navlinks{background:#fbfaf7;-webkit-backdrop-filter:none;backdrop-filter:none}}
     }
 
     /* ==========================================================
@@ -389,7 +400,9 @@
 <a class="skip-link" href="#konten">Lewati ke konten utama</a>
 
 <header class="topbar" id="topbar">
-  <div class="container nav">
+  <div class="container">
+  <div class="nav">
+    <span class="glass" aria-hidden="true"><span class="progress"></span></span>
     <a class="brand" href="#beranda" aria-label="Shakti Puja Hariyanto, kembali ke beranda">Shakti Puja<span>.</span></a>
     <nav class="navlinks" id="navlinks" aria-label="Navigasi utama">
       <a href="#tentang">Tentang</a>
@@ -401,7 +414,7 @@
     </nav>
     <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span></span></button>
   </div>
-  <div class="progress" aria-hidden="true"></div>
+  </div>
 </header>
 
 <main id="konten">
@@ -691,6 +704,14 @@
         parallax.style.setProperty('--py', Math.min(y * 0.06, 16).toFixed(1) + 'px');
       }
       ticking = false;
+    });
+  }
+  var navEl = doc.querySelector('.nav');
+  if (navEl && window.matchMedia('(hover:hover)').matches) {
+    navEl.addEventListener('pointermove', function (e) {
+      var r = navEl.getBoundingClientRect();
+      navEl.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+      navEl.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
     });
   }
   window.addEventListener('scroll', onScroll, { passive: true });
