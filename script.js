@@ -22,6 +22,36 @@
   });
   window.matchMedia('(min-width:801px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
 
+  /* ---------- Theme toggle (first paint is handled by the inline script in <head>) ---------- */
+  var themeBtn = doc.getElementById('themeBtn');
+  if (themeBtn) {
+    var themeMeta = doc.querySelector('meta[name="theme-color"]');
+    var savedTheme = function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
+    var syncTheme = function () {
+      themeBtn.setAttribute('aria-pressed', String(root.getAttribute('data-theme') === 'dark'));
+      if (themeMeta) themeMeta.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
+    };
+    var applyTheme = function (theme) {
+      if (!reduce.matches) {
+        root.classList.add('theme-anim');
+        clearTimeout(applyTheme.timer);
+        applyTheme.timer = setTimeout(function () { root.classList.remove('theme-anim'); }, 450);
+      }
+      root.setAttribute('data-theme', theme);
+      syncTheme();
+    };
+    themeBtn.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+    /* with no saved choice, keep following the device setting */
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
+      if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light');
+    });
+    syncTheme();
+  }
+
   /* ---------- Scroll: header state, progress bar, subtle parallax ---------- */
   var topbar = doc.getElementById('topbar');
   var parallax = doc.querySelector('.portrait picture');

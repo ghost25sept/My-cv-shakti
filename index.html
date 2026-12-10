@@ -11,6 +11,14 @@
   <title>Shakti Puja Hariyanto | CV & Portofolio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="48x48">
+  <script>
+    /* Set the theme before first paint (saved choice, else system preference) to avoid a light-mode flash */
+    (function () {
+      var t; try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
   <link rel="preload" as="image" href="Profile.avif" type="image/avif" fetchpriority="high">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -30,7 +38,13 @@
       <a href="#portofolio">Portofolio</a>
       <a href="#kontak">Kontak</a>
     </nav>
-    <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span></span></button>
+    <div class="nav-tools">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Mode gelap" aria-pressed="false">
+        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      </button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span></span></button>
+    </div>
   </div>
   </div>
 </header>
