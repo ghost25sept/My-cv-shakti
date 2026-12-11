@@ -41,9 +41,17 @@
       <a href="#kontak" data-i18n="nav.contact">Kontak</a>
     </nav>
     <div class="nav-tools">
-      <div class="lang-switch" id="langSwitch" role="group" aria-label="Bahasa" data-i18n-attr="aria-label:lang.group">
-        <button class="lang-btn" type="button" data-lang="id" lang="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia" aria-pressed="true"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="20" fill="#e70011"/><rect y="20" width="60" height="20" fill="#fff"/></svg><span aria-hidden="true">ID</span></button>
-        <button class="lang-btn" type="button" data-lang="en" lang="en" aria-label="English" title="English" aria-pressed="false"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg><span aria-hidden="true">EN</span></button>
+      <div class="lang-switch" id="langSwitch">
+        <button class="lang-toggle" id="langBtn" type="button" data-lang="id" aria-label="Bahasa Indonesia — ganti ke English" aria-describedby="langTip" data-i18n-attr="aria-label:lang.toggleLabel">
+          <span class="lang-flags" aria-hidden="true">
+            <svg class="lang-flag lang-flag--id" viewBox="0 0 60 40" focusable="false"><rect width="60" height="20" fill="#e70011"/><rect y="20" width="60" height="20" fill="#fff"/></svg>
+            <svg class="lang-flag lang-flag--en" viewBox="0 0 60 40" focusable="false"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg>
+          </span>
+        </button>
+        <span class="lang-tip" id="langTip" role="tooltip">
+          <strong data-i18n="lang.current">Bahasa Indonesia</strong>
+          <span data-i18n="lang.switchHint">Ganti ke English</span>
+        </span>
       </div>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="Mode gelap" data-i18n-attr="aria-label:nav.theme" aria-pressed="false">
         <span class="theme-glyph" aria-hidden="true">

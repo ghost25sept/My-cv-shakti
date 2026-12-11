@@ -170,12 +170,41 @@ a:focus-visible,button:focus-visible,video:focus-visible{outline:2px solid var(-
 .menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
 .menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
 
-/* Language switcher (hidden via <noscript> when JS is disabled): render inline-flex from first paint to prevent navbar CLS */
-.lang-switch{display:inline-flex;align-items:center;gap:2px;height:44px;padding:3px;border:1px solid var(--ctl-border);border-radius:999px;background:var(--ctl-bg);box-shadow:var(--ctl-shadow)}
-.lang-btn{display:inline-flex;align-items:center;gap:6px;height:100%;padding:0 11px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.03em;cursor:pointer;transition:color .42s var(--ease),background-color .5s var(--ease),box-shadow .5s var(--ease)}
-.lang-btn:focus-visible{border-radius:999px}
-.lang-btn svg{display:block;flex:none;width:18px;height:12px;border-radius:2px;box-shadow:0 0 0 1px rgba(var(--shadow-rgb),.16)}
-.lang-btn[aria-pressed="true"]{color:var(--ink);background:var(--nav-active-bg);box-shadow:var(--nav-active-shadow)}
+/* Language toggle (hidden via <noscript> when JS is disabled): fixed 44x44 circular flag button matching .theme-btn for zero CLS */
+.lang-switch{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none}
+.lang-toggle{width:44px;height:44px;border:1px solid var(--ctl-border);border-radius:50%;background:var(--ctl-bg);box-shadow:var(--ctl-shadow);cursor:pointer;padding:0;position:relative;display:grid;place-items:center;color:var(--ink);transition:transform .42s var(--ease),background-color .44s var(--ease)}
+.lang-toggle:focus-visible{border-radius:50%}
+.lang-toggle:active{transform:scale(.93);transition-duration:.16s}
+.lang-flags{position:relative;width:22px;height:15px;display:block;overflow:hidden;border-radius:3.5px;box-shadow:0 0 0 1px rgba(var(--shadow-rgb),.18),0 1px 3px rgba(var(--shadow-rgb),.16);pointer-events:none}
+.lang-flag{position:absolute;inset:0;width:100%;height:100%;display:block}
+.js .lang-flag{transition:opacity .46s var(--ease),transform .66s var(--ease-out)}
+.lang-flag--en{opacity:0;transform:translateY(100%) scale(.88)}
+:root[lang="en"] .lang-flag--id{opacity:0;transform:translateY(-100%) scale(.88)}
+:root[lang="en"] .lang-flag--en{opacity:1;transform:none}
+/* Floating frosted liquid-glass language label on hover / keyboard focus (zero navbar shift) */
+.lang-tip{
+  position:absolute;top:calc(100% + 12px);left:50%;z-index:60;
+  display:flex;flex-direction:column;align-items:flex-start;
+  padding:9px 14px;border-radius:14px;border:1px solid var(--ctl-border);
+  background:var(--menu-bg);
+  -webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);
+  box-shadow:var(--menu-shadow),inset 0 1px 0 rgba(255,255,255,.16);
+  white-space:nowrap;pointer-events:none;
+  opacity:0;visibility:hidden;
+  transform:translate3d(-50%,-7px,0) scale(.94);transform-origin:50% 0;
+  transition:opacity .32s var(--ease),transform .46s var(--ease-out),visibility 0s linear .46s;
+}
+.lang-tip strong{display:inline-flex;align-items:center;gap:7px;font-size:.8rem;font-weight:700;letter-spacing:-.01em;line-height:1.25;color:var(--ink)}
+.lang-tip strong::before{content:"";width:5.5px;height:5.5px;border-radius:50%;background:var(--accent);flex:none}
+.lang-tip span{margin-top:2px;padding-left:12.5px;font-size:.71rem;font-weight:550;letter-spacing:.005em;line-height:1.25;color:var(--muted)}
+.lang-toggle:focus-visible+.lang-tip{opacity:1;visibility:visible;transform:translate3d(-50%,0,0) scale(1);transition-delay:.05s,.05s,0s}
+.lang-flags{transition:transform .46s var(--ease-out)}
+@media (any-hover:hover){
+  .lang-toggle:hover{background:var(--nav-active-bg);transform:scale(1.05)}
+  .lang-toggle:active{transform:scale(.93)}
+  .lang-toggle:hover .lang-flags{transform:scale(1.05)}
+  .lang-toggle:hover+.lang-tip{opacity:1;visibility:visible;transform:translate3d(-50%,0,0) scale(1);transition-delay:.06s,.06s,0s}
+}
 
 /* Theme toggle (hidden via <noscript> when JS is disabled): sun = light mode, moon = dark mode */
 .theme-btn{display:block}
@@ -452,7 +481,6 @@ footer a:hover{color:var(--accent)}
   .btn-primary:hover{background:var(--accent-fill);color:#fff;transform:translateY(-2px);box-shadow:0 12px 26px rgba(47,86,224,.28)}
   .btn-secondary:hover{background:var(--card);border-color:var(--ink);transform:translateY(-2px)}
   .theme-btn:hover{background:var(--nav-active-bg)}
-  .lang-btn[aria-pressed="false"]:hover{color:var(--ink);background:var(--hover-bg)}
   .btn:hover .arr{transform:translate(2px,-2px)}
   .btn:hover .arr.down{transform:translateY(3px)}
   .contact-box .btn-primary:hover{background:#e8eeff;color:var(--navy);box-shadow:0 12px 26px rgba(0,0,0,.25)}
@@ -505,27 +533,16 @@ footer a:hover{color:var(--accent)}
   .contact-box{flex-direction:column;align-items:flex-start}
 }
 
-/* Language switcher: drop the flags and tighten spacing where the navbar runs out of room */
-@media (min-width:801px) and (max-width:980px){
-  .lang-btn svg{display:none}
-  .lang-btn{padding:0 9px}
-}
-/* the switcher adds ~75px to the navbar: extend the existing tight-link spacing a little, with a tighter step on the narrowest desktop widths */
-@media (min-width:851px) and (max-width:915px){
-  .navlinks a{padding:10px 11px}
-}
+/* Compact spacing for narrow viewports */
 @media (min-width:801px) and (max-width:856px){
   .navlinks{gap:0}
-  .navlinks a{padding:10px 8px;font-size:.84rem}
+  .navlinks a{padding:10px 10px;font-size:.85rem}
 }
 @media (max-width:440px){
-  .nav-tools{gap:4px}
-  .lang-btn svg{display:none}
-  .lang-btn{padding:0 9px}
+  .nav-tools{gap:5px}
 }
 @media (max-width:360px){
   .nav{padding-left:16px}
-  .lang-btn{padding:0 6px}
 }
 
 @media (max-width:700px){
@@ -565,10 +582,12 @@ footer a:hover{color:var(--accent)}
 /* Fallbacks: no backdrop-filter support, or the user asked for less transparency */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   .glass{background:var(--glass-fallback)}
+  .lang-tip{background:var(--menu-fallback)}
   @media (max-width:800px){.navlinks{background:var(--menu-fallback)}}
 }
 @media (prefers-reduced-transparency:reduce){
   .glass{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .lang-tip{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
   @media (max-width:800px){.navlinks{background:var(--glass-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
 }
 

@@ -38,6 +38,9 @@
       'nav.menuOpen': 'Buka menu navigasi',
       'nav.menuClose': 'Tutup menu navigasi',
       'lang.group': 'Bahasa',
+      'lang.toggleLabel': 'Bahasa Indonesia — ganti ke English',
+      'lang.current': 'Bahasa Indonesia',
+      'lang.switchHint': 'Ganti ke English',
 
       'hero.eyebrow': 'Curriculum Vitae & Portofolio',
       'hero.h1Label': 'Halo, saya Shakti Puja Hariyanto.',
@@ -151,6 +154,9 @@
       'nav.menuOpen': 'Open navigation menu',
       'nav.menuClose': 'Close navigation menu',
       'lang.group': 'Language',
+      'lang.toggleLabel': 'English — switch to Indonesian',
+      'lang.current': 'English',
+      'lang.switchHint': 'Switch to Indonesian',
 
       'hero.eyebrow': 'Curriculum Vitae & Portfolio',
       'hero.h1Label': 'Hi, I’m Shakti Puja Hariyanto.',
@@ -295,9 +301,8 @@
       });
     });
 
-    Array.prototype.forEach.call(doc.querySelectorAll('.lang-btn[data-lang]'), function (btn) {
-      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === lang));
-    });
+    var toggleBtn = doc.getElementById('langBtn');
+    if (toggleBtn) toggleBtn.setAttribute('data-lang', lang);
 
     doc.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang: lang, prev: prev, user: !!isUser } }));
   }
@@ -315,10 +320,11 @@
     dictionaries: DICT
   };
 
-  /* Switcher: buttons are real <button>s, so Tab / Enter / Space work out of the box */
-  Array.prototype.forEach.call(doc.querySelectorAll('.lang-btn[data-lang]'), function (btn) {
-    btn.addEventListener('click', function () { setLang(btn.getAttribute('data-lang'), true); });
-  });
+  /* Single flag toggle: clicking switches smoothly between ID and EN */
+  var langToggle = doc.getElementById('langBtn');
+  if (langToggle) {
+    langToggle.addEventListener('click', function () { setLang(current === 'id' ? 'en' : 'id', true); });
+  }
 
   apply(saved() || detect(), false);
 })();
