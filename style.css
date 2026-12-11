@@ -170,6 +170,14 @@ a:focus-visible,button:focus-visible,video:focus-visible{outline:2px solid var(-
 .menu-btn[aria-expanded="true"] span:nth-child(2){opacity:0}
 .menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
 
+/* Language switcher (shown only when JS runs): two-option pill on the same control surface as the theme button */
+.lang-switch{display:none;align-items:center;gap:2px;height:44px;padding:3px;border:1px solid var(--ctl-border);border-radius:999px;background:var(--ctl-bg);box-shadow:var(--ctl-shadow)}
+.js .lang-switch{display:inline-flex}
+.lang-btn{display:inline-flex;align-items:center;gap:6px;height:100%;padding:0 11px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.78rem;font-weight:700;letter-spacing:.03em;cursor:pointer;transition:color .3s var(--ease),background-color .35s var(--ease),box-shadow .35s var(--ease)}
+.lang-btn:focus-visible{border-radius:999px}
+.lang-btn svg{display:block;flex:none;width:18px;height:12px;border-radius:2px;box-shadow:0 0 0 1px rgba(var(--shadow-rgb),.16)}
+.lang-btn[aria-pressed="true"]{color:var(--ink);background:var(--nav-active-bg);box-shadow:var(--nav-active-shadow)}
+
 /* Theme toggle (shown only when JS runs): sun = light mode, moon = dark mode */
 .theme-btn{display:none}
 .js .theme-btn{display:block}
@@ -396,6 +404,7 @@ footer a:hover{color:var(--accent)}
   .btn-primary:hover{background:var(--accent-fill);color:#fff;transform:translateY(-2px);box-shadow:0 12px 26px rgba(47,86,224,.28)}
   .btn-secondary:hover{background:var(--card);border-color:var(--ink);transform:translateY(-2px)}
   .theme-btn:hover{background:var(--nav-active-bg)}
+  .lang-btn[aria-pressed="false"]:hover{color:var(--ink);background:var(--hover-bg)}
   .btn:hover .arr{transform:translate(2px,-2px)}
   .btn:hover .arr.down{transform:translateY(3px)}
   .contact-box .btn-primary:hover{background:#e8eeff;color:var(--navy);box-shadow:0 12px 26px rgba(0,0,0,.25)}
@@ -446,6 +455,29 @@ footer a:hover{color:var(--accent)}
   .hero-grid{grid-template-columns:1fr;gap:48px}
   .profile-card{margin:0;max-width:320px}
   .contact-box{flex-direction:column;align-items:flex-start}
+}
+
+/* Language switcher: drop the flags and tighten spacing where the navbar runs out of room */
+@media (min-width:801px) and (max-width:980px){
+  .lang-btn svg{display:none}
+  .lang-btn{padding:0 9px}
+}
+/* the switcher adds ~75px to the navbar: extend the existing tight-link spacing a little, with a tighter step on the narrowest desktop widths */
+@media (min-width:851px) and (max-width:915px){
+  .navlinks a{padding:10px 11px}
+}
+@media (min-width:801px) and (max-width:856px){
+  .navlinks{gap:0}
+  .navlinks a{padding:10px 8px;font-size:.84rem}
+}
+@media (max-width:440px){
+  .nav-tools{gap:4px}
+  .lang-btn svg{display:none}
+  .lang-btn{padding:0 9px}
+}
+@media (max-width:360px){
+  .nav{padding-left:16px}
+  .lang-btn{padding:0 6px}
 }
 
 @media (max-width:700px){

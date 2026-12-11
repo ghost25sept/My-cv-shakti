@@ -2,6 +2,9 @@
   var doc = document, root = doc.documentElement;
   root.classList.add('js');
 
+  /* Translations come from i18n.js (loaded first); the second argument is the Indonesian fallback */
+  var t = (window.i18n && window.i18n.t) || function (key, fallback) { return fallback; };
+
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var yearEl = doc.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
@@ -12,8 +15,9 @@
   function setMenu(open) {
     nav.classList.toggle('open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+    menuBtn.setAttribute('aria-label', open ? t('nav.menuClose', 'Tutup menu navigasi') : t('nav.menuOpen', 'Buka menu navigasi'));
   }
+  doc.addEventListener('i18n:change', function () { setMenu(nav.classList.contains('open')); });
   menuBtn.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
   nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   doc.addEventListener('click', function (e) { if (!e.target.closest('.topbar')) setMenu(false); });
@@ -174,9 +178,9 @@
         e.preventDefault();
         if (!certBody.firstChild) {
           certBody.innerHTML =
-            '<object data="sertifikat.pdf#view=FitH" type="application/pdf" aria-label="Pratinjau sertifikat (PDF)">' +
-            '<div class="cert-fallback"><p>Pratinjau PDF tidak didukung di browser ini.</p>' +
-            '<a class="btn btn-primary" href="sertifikat.pdf" target="_blank" rel="noopener">Buka sertifikat ↗</a></div></object>';
+            '<object data="sertifikat.pdf#view=FitH" type="application/pdf" aria-label="' + t('cert.previewLabel', 'Pratinjau sertifikat (PDF)') + '">' +
+            '<div class="cert-fallback"><p>' + t('cert.noPreview', 'Pratinjau PDF tidak didukung di browser ini.') + '</p>' +
+            '<a class="btn btn-primary" href="sertifikat.pdf" target="_blank" rel="noopener">' + t('cert.open', 'Buka sertifikat ↗') + '</a></div></object>';
         }
         dlg.showModal();
         doc.body.classList.add('modal-open');
@@ -185,5 +189,7 @@
     doc.getElementById('certClose').addEventListener('click', closeCert);
     dlg.addEventListener('click', function (e) { if (e.target === dlg) closeCert(); });
     dlg.addEventListener('close', function () { doc.body.classList.remove('modal-open'); });
+    /* the preview is built lazily with translated text: rebuild it in the new language on next open */
+    doc.addEventListener('i18n:change', function () { certBody.innerHTML = ''; });
   }
 })();

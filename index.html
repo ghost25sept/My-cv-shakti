@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="CV dan portofolio Shakti Puja Hariyanto, kreator konten digital di bidang teknologi dan AI, Kab. Malang, Jawa Timur.">
+  <meta name="description" content="CV dan portofolio Shakti Puja Hariyanto, kreator konten digital di bidang teknologi dan AI, Kab. Malang, Jawa Timur." data-i18n-attr="content:meta.description">
   <meta name="theme-color" content="#f7f6f3">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Shakti Puja Hariyanto | CV & Portofolio">
-  <meta property="og:description" content="CV dan portofolio Shakti Puja Hariyanto, kreator konten digital di bidang teknologi dan AI.">
-  <title>Shakti Puja Hariyanto | CV & Portofolio</title>
+  <meta property="og:title" content="Shakti Puja Hariyanto | CV & Portofolio" data-i18n-attr="content:meta.ogTitle">
+  <meta property="og:description" content="CV dan portofolio Shakti Puja Hariyanto, kreator konten digital di bidang teknologi dan AI." data-i18n-attr="content:meta.ogDescription">
+  <meta property="og:locale" content="id_ID" data-i18n-attr="content:meta.ogLocale">
+  <title data-i18n="meta.title">Shakti Puja Hariyanto | CV & Portofolio</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <script>
@@ -23,27 +24,31 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip-link" href="#konten">Lewati ke konten utama</a>
+<a class="skip-link" href="#konten" data-i18n="skip">Lewati ke konten utama</a>
 
 <header class="topbar" id="topbar">
   <div class="container">
   <div class="nav">
     <span class="glass" aria-hidden="true"><span class="progress"></span></span>
-    <a class="brand" href="#beranda" aria-label="Shakti Puja Hariyanto, kembali ke beranda">Shakti Puja<span>.</span></a>
-    <nav class="navlinks" id="navlinks" aria-label="Navigasi utama">
-      <a href="#tentang">Tentang</a>
-      <a href="#pendidikan">Pendidikan</a>
-      <a href="#pengalaman">Pengalaman</a>
-      <a href="#keahlian">Keahlian</a>
-      <a href="#portofolio">Portofolio</a>
-      <a href="#kontak">Kontak</a>
+    <a class="brand" href="#beranda" aria-label="Shakti Puja Hariyanto, kembali ke beranda" data-i18n-attr="aria-label:nav.brandLabel">Shakti Puja<span>.</span></a>
+    <nav class="navlinks" id="navlinks" aria-label="Navigasi utama" data-i18n-attr="aria-label:nav.label">
+      <a href="#tentang" data-i18n="nav.about">Tentang</a>
+      <a href="#pendidikan" data-i18n="nav.education">Pendidikan</a>
+      <a href="#pengalaman" data-i18n="nav.experience">Pengalaman</a>
+      <a href="#keahlian" data-i18n="nav.skills">Keahlian</a>
+      <a href="#portofolio" data-i18n="nav.portfolio">Portofolio</a>
+      <a href="#kontak" data-i18n="nav.contact">Kontak</a>
     </nav>
     <div class="nav-tools">
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Mode gelap" aria-pressed="false">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Bahasa" data-i18n-attr="aria-label:lang.group">
+        <button class="lang-btn" type="button" data-lang="id" lang="id" aria-label="Bahasa Indonesia" title="Bahasa Indonesia" aria-pressed="true"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="20" fill="#e70011"/><rect y="20" width="60" height="20" fill="#fff"/></svg><span aria-hidden="true">ID</span></button>
+        <button class="lang-btn" type="button" data-lang="en" lang="en" aria-label="English" title="English" aria-pressed="false"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg><span aria-hidden="true">EN</span></button>
+      </div>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Mode gelap" data-i18n-attr="aria-label:nav.theme" aria-pressed="false">
         <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
       </button>
-      <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span></span></button>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka menu navigasi" data-i18n-attr="aria-label:nav.menuOpen" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span></span></button>
     </div>
   </div>
   </div>
@@ -55,19 +60,19 @@
   <section class="hero" id="beranda">
     <div class="container hero-grid">
       <div>
-        <div class="eyebrow" data-in style="--i:0"><span class="dot"></span> Curriculum Vitae &amp; Portofolio</div>
-        <h1 aria-label="Halo, saya Shakti Puja Hariyanto.">
-          <span class="greet" data-in style="--i:1" aria-hidden="true">Halo, saya</span>
+        <div class="eyebrow" data-in style="--i:0"><span class="dot"></span> <span data-i18n="hero.eyebrow">Curriculum Vitae &amp; Portofolio</span></div>
+        <h1 aria-label="Halo, saya Shakti Puja Hariyanto." data-i18n-attr="aria-label:hero.h1Label">
+          <span class="greet" data-in style="--i:1" aria-hidden="true" data-i18n="hero.greet">Halo, saya</span>
           <span class="name" aria-hidden="true"><span class="w"><span style="--d:260ms">Shakti</span></span> <span class="w"><span style="--d:340ms">Puja</span></span> <span class="w"><span style="--d:420ms">Hariyanto<span class="stop">.</span></span></span></span>
         </h1>
-        <p class="lead" data-in style="--i:4">Saya memiliki minat besar pada teknologi, komputer, dan kecerdasan buatan (AI). Saya senang mengeksplorasi teknologi digital, bermain game, serta membuat konten dan video berbasis AI.</p>
+        <p class="lead" data-in style="--i:4" data-i18n="hero.lead">Saya memiliki minat besar pada teknologi, komputer, dan kecerdasan buatan (AI). Saya senang mengeksplorasi teknologi digital, bermain game, serta membuat konten dan video berbasis AI.</p>
         <div class="actions" data-in style="--i:5">
-          <a class="btn btn-primary" href="#kontak">Hubungi Saya <span class="arr" aria-hidden="true">↗</span></a>
-          <a class="btn btn-secondary" href="CV_Shakti%20Puja%20Hariyanto.pdf" download="CV_Shakti_Puja_Hariyanto.pdf">Unduh / Cetak CV PDF <span class="arr down" aria-hidden="true">↓</span></a>
+          <a class="btn btn-primary" href="#kontak"><span data-i18n="hero.contact">Hubungi Saya</span> <span class="arr" aria-hidden="true">↗</span></a>
+          <a class="btn btn-secondary" href="CV_Shakti%20Puja%20Hariyanto.pdf" download="CV_Shakti_Puja_Hariyanto.pdf"><span data-i18n="hero.download">Unduh / Cetak CV PDF</span> <span class="arr down" aria-hidden="true">↓</span></a>
         </div>
         <ul class="hero-meta" data-in style="--i:6">
-          <li>Kab. Malang, Jawa Timur</li>
-          <li>Lulusan Teknik Geomatika</li>
+          <li data-i18n="hero.location">Kab. Malang, Jawa Timur</li>
+          <li data-i18n="hero.degree">Lulusan Teknik Geomatika</li>
         </ul>
       </div>
       <aside class="profile-card">
@@ -75,7 +80,7 @@
           <picture>
             <source srcset="Profile.avif" type="image/avif">
             <source srcset="Profile.webp" type="image/webp">
-            <img src="Profile.png" width="864" height="1152" alt="Foto profil Shakti Puja Hariyanto" fetchpriority="high" decoding="async">
+            <img src="Profile.png" width="864" height="1152" alt="Foto profil Shakti Puja Hariyanto" data-i18n-attr="alt:hero.photoAlt" fetchpriority="high" decoding="async">
           </picture>
         </div>
         <div class="profile-caption"><strong>Shakti Puja Hariyanto</strong><span>Digital Content Creator · AI &amp; Digital Technology</span></div>
@@ -87,21 +92,21 @@
   <section id="tentang">
     <div class="container">
       <div class="section-head">
-        <div class="kicker" data-reveal>Profil</div>
-        <h2 data-reveal>Tentang Saya</h2>
-        <p class="section-desc" data-reveal>Latar belakang, minat, dan fokus pengembangan profesional saya.</p>
+        <div class="kicker" data-reveal data-i18n="about.kicker">Profil</div>
+        <h2 data-reveal data-i18n="about.title">Tentang Saya</h2>
+        <p class="section-desc" data-reveal data-i18n="about.desc">Latar belakang, minat, dan fokus pengembangan profesional saya.</p>
       </div>
       <div class="about-grid">
         <div class="about-text" data-reveal>
-          <h3>Ringkasan Profesional</h3>
-          <p>Saya adalah lulusan Teknik Geomatika yang memiliki ketertarikan besar terhadap perkembangan teknologi, komputer, dan kecerdasan buatan (AI). Saya senang mempelajari hal baru, mengeksplorasi perangkat dan aplikasi digital, serta mengembangkan kreativitas melalui pembuatan konten dan video berbasis AI. Di waktu luang, saya menikmati bermain game dan bereksperimen dengan berbagai teknologi. Saya juga mengembangkan aktivitas kreatif dan layanan digital melalui bantuin.doc.</p>
+          <h3 data-i18n="about.summaryTitle">Ringkasan Profesional</h3>
+          <p data-i18n="about.summary">Saya adalah lulusan Teknik Geomatika yang memiliki ketertarikan besar terhadap perkembangan teknologi, komputer, dan kecerdasan buatan (AI). Saya senang mempelajari hal baru, mengeksplorasi perangkat dan aplikasi digital, serta mengembangkan kreativitas melalui pembuatan konten dan video berbasis AI. Di waktu luang, saya menikmati bermain game dan bereksperimen dengan berbagai teknologi. Saya juga mengembangkan aktivitas kreatif dan layanan digital melalui bantuin.doc.</p>
         </div>
         <dl class="facts" data-reveal>
-          <div class="fact"><dt>Domisili</dt><dd>Kab. Malang, Jawa Timur</dd></div>
+          <div class="fact"><dt data-i18n="about.residence">Domisili</dt><dd data-i18n="about.residenceValue">Kab. Malang, Jawa Timur</dd></div>
           <div class="fact"><dt>Email</dt><dd><a href="mailto:pujahariyantoshakti@gmail.com">pujahariyantoshakti@gmail.com</a></dd></div>
-          <div class="fact"><dt>Telepon</dt><dd><a href="tel:+6283160052011">+62 831-6005-2011</a></dd></div>
-          <div class="fact"><dt>Media Sosial</dt><dd class="social-links">
-            <a href="https://www.instagram.com/ghost_shakti.id/" target="_blank" rel="noopener">Instagram (Pribadi): @ghost_shakti.id</a>
+          <div class="fact"><dt data-i18n="about.phone">Telepon</dt><dd><a href="tel:+6283160052011">+62 831-6005-2011</a></dd></div>
+          <div class="fact"><dt data-i18n="about.social">Media Sosial</dt><dd class="social-links">
+            <a href="https://www.instagram.com/ghost_shakti.id/" target="_blank" rel="noopener"><span data-i18n="about.instagram">Instagram (Pribadi)</span>: @ghost_shakti.id</a>
             <a href="https://www.tiktok.com/@bantuin.doc" target="_blank" rel="noopener">TikTok: @bantuin.doc</a>
             <a href="https://youtube.com/@bantuindoc" target="_blank" rel="noopener">YouTube: @bantuindoc</a>
           </dd></div>
@@ -114,17 +119,17 @@
   <section class="alt" id="pendidikan">
     <div class="container">
       <div class="section-head">
-        <div class="kicker" data-reveal>Latar Belakang</div>
-        <h2 data-reveal>Pendidikan</h2>
-        <p class="section-desc" data-reveal>Pendidikan formal dan pelatihan yang membentuk dasar pengetahuan serta keterampilan saya.</p>
+        <div class="kicker" data-reveal data-i18n="edu.kicker">Latar Belakang</div>
+        <h2 data-reveal data-i18n="edu.title">Pendidikan</h2>
+        <p class="section-desc" data-reveal data-i18n="edu.desc">Pendidikan formal dan pelatihan yang membentuk dasar pengetahuan serta keterampilan saya.</p>
       </div>
       <ol class="timeline">
         <li class="t-item" data-reveal>
           <div class="t-date">2019 – 2022</div>
           <div class="t-body">
             <h3>SMK Pekerjaan Umum Malang</h3>
-            <div class="t-place">Teknik Geomatika · Malang</div>
-            <p>Mengikuti seminar motivasi kesiapan menghadapi dunia kerja dan kegiatan OSIS.</p>
+            <div class="t-place" data-i18n="edu.smk.place">Teknik Geomatika · Malang</div>
+            <p data-i18n="edu.smk.desc">Mengikuti seminar motivasi kesiapan menghadapi dunia kerja dan kegiatan OSIS.</p>
           </div>
         </li>
       </ol>
@@ -135,41 +140,41 @@
   <section id="pengalaman">
     <div class="container">
       <div class="section-head">
-        <div class="kicker" data-reveal>Perjalanan Profesional</div>
-        <h2 data-reveal>Pengalaman</h2>
-        <p class="section-desc" data-reveal>Pengalaman di bidang layanan, administrasi, geomatika, serta pengembangan layanan dan konten digital.</p>
+        <div class="kicker" data-reveal data-i18n="exp.kicker">Perjalanan Profesional</div>
+        <h2 data-reveal data-i18n="exp.title">Pengalaman</h2>
+        <p class="section-desc" data-reveal data-i18n="exp.desc">Pengalaman di bidang layanan, administrasi, geomatika, serta pengembangan layanan dan konten digital.</p>
       </div>
       <ol class="timeline">
         <li class="t-item" data-reveal>
-          <div class="t-date">2025 – Sekarang</div>
+          <div class="t-date" data-i18n="exp.shopee.date">2025 – Sekarang</div>
           <div class="t-body">
-            <h3>Mitra Pengemudi ShopeeFood</h3>
+            <h3 data-i18n="exp.shopee.title">Mitra Pengemudi ShopeeFood</h3>
             <div class="t-place">ShopeeFood</div>
-            <p>Menjalankan layanan pengantaran pesanan makanan dan menjaga komunikasi serta pelayanan kepada pelanggan.</p>
+            <p data-i18n="exp.shopee.desc">Menjalankan layanan pengantaran pesanan makanan dan menjaga komunikasi serta pelayanan kepada pelanggan.</p>
           </div>
         </li>
         <li class="t-item" data-reveal>
-          <div class="t-date">Freelance · Sekarang</div>
+          <div class="t-date" data-i18n="exp.freelance.date">Freelance · Sekarang</div>
           <div class="t-body">
-            <h3>Jasa Perapian Dokumen Skripsi &amp; Tesis</h3>
-            <div class="t-place">Layanan mandiri</div>
-            <p>Membantu merapikan dan memformat dokumen akademik, termasuk pengaturan tata letak dan konsistensi format dokumen.</p>
+            <h3 data-i18n="exp.freelance.title">Jasa Perapian Dokumen Skripsi &amp; Tesis</h3>
+            <div class="t-place" data-i18n="exp.freelance.place">Layanan mandiri</div>
+            <p data-i18n="exp.freelance.desc">Membantu merapikan dan memformat dokumen akademik, termasuk pengaturan tata letak dan konsistensi format dokumen.</p>
           </div>
         </li>
         <li class="t-item" data-reveal>
           <div class="t-date">2020 – 2021</div>
           <div class="t-body">
-            <h3>Peserta Praktik Kerja Industri</h3>
+            <h3 data-i18n="exp.pkl.title">Peserta Praktik Kerja Industri</h3>
             <div class="t-place">PT Total Cipta Persada</div>
-            <p>Membantu pengecekan kelengkapan alat kerja, mendampingi surveyor mengukur titik bangunan dan tanah, serta menginput data pengukuran ke Microsoft Word dan Excel.</p>
+            <p data-i18n="exp.pkl.desc">Membantu pengecekan kelengkapan alat kerja, mendampingi surveyor mengukur titik bangunan dan tanah, serta menginput data pengukuran ke Microsoft Word dan Excel.</p>
           </div>
         </li>
         <li class="t-item" data-reveal>
           <div class="t-date">2022</div>
           <div class="t-body">
-            <h3>Pelatihan Kerja</h3>
+            <h3 data-i18n="exp.training.title">Pelatihan Kerja</h3>
             <div class="t-place">UPT BLK Wonojati Malang</div>
-            <p>Mengikuti pelatihan penggunaan Microsoft Office, meliputi Word, Excel, dan PowerPoint.</p>
+            <p data-i18n="exp.training.desc">Mengikuti pelatihan penggunaan Microsoft Office, meliputi Word, Excel, dan PowerPoint.</p>
           </div>
         </li>
       </ol>
@@ -181,18 +186,18 @@
     <span class="sk-doodle sk-doodle--office" aria-hidden="true"></span><span class="sk-doodle sk-doodle--gws" aria-hidden="true"></span><span class="sk-doodle sk-doodle--maps" aria-hidden="true"></span><span class="sk-doodle sk-doodle--komputer" aria-hidden="true"></span><span class="sk-doodle sk-doodle--konten" aria-hidden="true"></span><span class="sk-doodle sk-doodle--ai" aria-hidden="true"></span><span class="sk-doodle sk-doodle--dokumen" aria-hidden="true"></span>
     <div class="container">
       <div class="section-head">
-        <div class="kicker" data-reveal>Kompetensi</div>
-        <h2 data-reveal>Keahlian</h2>
-        <p class="section-desc" data-reveal>Keterampilan teknis dan digital yang saya gunakan dalam pekerjaan serta proyek.</p>
+        <div class="kicker" data-reveal data-i18n="skills.kicker">Kompetensi</div>
+        <h2 data-reveal data-i18n="skills.title">Keahlian</h2>
+        <p class="section-desc" data-reveal data-i18n="skills.desc">Keterampilan teknis dan digital yang saya gunakan dalam pekerjaan serta proyek.</p>
       </div>
       <ul class="skills">
         <li class="chip" data-reveal data-sk="office">Microsoft Office</li>
         <li class="chip" data-reveal data-sk="gws">Google Workspace</li>
         <li class="chip" data-reveal data-sk="maps">Google Maps</li>
-        <li class="chip" data-reveal data-sk="komputer">Pengoperasian Komputer</li>
-        <li class="chip" data-reveal data-sk="konten">Pembuatan Konten Digital</li>
-        <li class="chip" data-reveal data-sk="ai">Eksplorasi Tools AI</li>
-        <li class="chip" data-reveal data-sk="dokumen">Pengolahan Dokumen</li>
+        <li class="chip" data-reveal data-sk="komputer" data-i18n="skills.computer">Pengoperasian Komputer</li>
+        <li class="chip" data-reveal data-sk="konten" data-i18n="skills.content">Pembuatan Konten Digital</li>
+        <li class="chip" data-reveal data-sk="ai" data-i18n="skills.ai">Eksplorasi Tools AI</li>
+        <li class="chip" data-reveal data-sk="dokumen" data-i18n="skills.documents">Pengolahan Dokumen</li>
       </ul>
     </div>
   </section>
@@ -201,20 +206,20 @@
   <section id="portofolio">
     <div class="container">
       <div class="section-head">
-        <div class="kicker" data-reveal>Karya &amp; Pencapaian</div>
-        <h2 data-reveal>Portofolio dan Sertifikat</h2>
-        <p class="section-desc" data-reveal>Pilihan karya, proyek digital, dan sertifikasi yang menjadi bagian dari perjalanan saya.</p>
+        <div class="kicker" data-reveal data-i18n="port.kicker">Karya &amp; Pencapaian</div>
+        <h2 data-reveal data-i18n="port.title">Portofolio dan Sertifikat</h2>
+        <p class="section-desc" data-reveal data-i18n="port.desc">Pilihan karya, proyek digital, dan sertifikasi yang menjadi bagian dari perjalanan saya.</p>
       </div>
       <div class="cards">
         <article class="mini-card" data-reveal>
           <div class="mini-icon">01</div>
-          <h3>Video &amp; Konten AI</h3>
-          <p>Eksperimen dan karya video berbasis AI yang dikembangkan untuk konten digital bantuin.doc.</p>
+          <h3 data-i18n="port.ai.title">Video &amp; Konten AI</h3>
+          <p data-i18n="port.ai.desc">Eksperimen dan karya video berbasis AI yang dikembangkan untuk konten digital bantuin.doc.</p>
         </article>
         <article class="mini-card" data-reveal>
           <div class="mini-icon">02</div>
           <h3>bantuin.doc</h3>
-          <p>Proyek pengembangan konten edukasi teknologi, tutorial Microsoft Office, dan layanan bantuan dokumen.</p>
+          <p data-i18n="port.bantuin.desc">Proyek pengembangan konten edukasi teknologi, tutorial Microsoft Office, dan layanan bantuan dokumen.</p>
           <div class="card-links">
             <a href="https://youtube.com/@bantuindoc" target="_blank" rel="noopener">YouTube <span class="arr" aria-hidden="true">↗</span></a>
             <a href="https://www.tiktok.com/@bantuin.doc" target="_blank" rel="noopener">TikTok <span class="arr" aria-hidden="true">↗</span></a>
@@ -222,42 +227,42 @@
         </article>
         <article class="mini-card" data-reveal>
           <div class="mini-icon">03</div>
-          <h3>Sertifikasi Kompetensi</h3>
-          <p>Practical Office Advance (2023), Pengolahan Data Excel untuk Juru Tata Usaha Pembukuan (2022), dan Administrasi &amp; Pengelolaan Aktivitas Kantor (2023).</p>
+          <h3 data-i18n="port.cert.title">Sertifikasi Kompetensi</h3>
+          <p data-i18n="port.cert.desc">Practical Office Advance (2023), Pengolahan Data Excel untuk Juru Tata Usaha Pembukuan (2022), dan Administrasi &amp; Pengelolaan Aktivitas Kantor (2023).</p>
           <div class="card-links">
-            <a href="sertifikat.pdf" target="_blank" rel="noopener" data-cert-open aria-haspopup="dialog">Lihat Sertifikat <span class="arr" aria-hidden="true">↗</span></a>
+            <a href="sertifikat.pdf" target="_blank" rel="noopener" data-cert-open aria-haspopup="dialog"><span data-i18n="port.cert.link">Lihat Sertifikat</span> <span class="arr" aria-hidden="true">↗</span></a>
           </div>
         </article>
       </div>
 
       <div class="section-head section-head--sub" id="video-showcase">
         <div class="kicker" data-reveal>Video Showcase</div>
-        <h2 data-reveal>Pratinjau Video AI &amp; Konten Digital</h2>
-        <p class="section-desc" data-reveal>Pilihan video edukasi dan konten digital.</p>
+        <h2 data-reveal data-i18n="video.title">Pratinjau Video AI &amp; Konten Digital</h2>
+        <p class="section-desc" data-reveal data-i18n="video.desc">Pilihan video edukasi dan konten digital.</p>
       </div>
       <div class="video-gallery">
         <article class="video-card" data-reveal>
-          <div class="video-frame"><video controls playsinline preload="metadata" aria-label="Word Hacks EP002: Membuat Daftar Isi Otomatis"><source src="videos/2.mp4#t=0.1" type="video/mp4"></video></div>
+          <div class="video-frame"><video controls playsinline preload="metadata" aria-label="Word Hacks EP002: Membuat Daftar Isi Otomatis" data-i18n-attr="aria-label:video.v2.aria"><source src="videos/2.mp4#t=0.1" type="video/mp4"></video></div>
           <div class="video-info">
             <span class="video-label">Word Hacks · EP002</span>
-            <h3>Membuat Daftar Isi Otomatis</h3>
-            <p>Video edukasi tentang penggunaan Heading dan daftar isi otomatis di Microsoft Word.</p>
+            <h3 data-i18n="video.v2.title">Membuat Daftar Isi Otomatis</h3>
+            <p data-i18n="video.v2.desc">Video edukasi tentang penggunaan Heading dan daftar isi otomatis di Microsoft Word.</p>
           </div>
         </article>
         <article class="video-card" data-reveal>
-          <div class="video-frame"><video controls playsinline preload="metadata" aria-label="Word Hacks EP006: Cara Menghilangkan Halaman Kosong"><source src="videos/6.mp4#t=0.1" type="video/mp4"></video></div>
+          <div class="video-frame"><video controls playsinline preload="metadata" aria-label="Word Hacks EP006: Cara Menghilangkan Halaman Kosong" data-i18n-attr="aria-label:video.v6.aria"><source src="videos/6.mp4#t=0.1" type="video/mp4"></video></div>
           <div class="video-info">
             <span class="video-label">Word Hacks · EP006</span>
-            <h3>Cara Menghilangkan Halaman Kosong</h3>
-            <p>Video edukasi singkat untuk mengatasi halaman kosong di Microsoft Word.</p>
+            <h3 data-i18n="video.v6.title">Cara Menghilangkan Halaman Kosong</h3>
+            <p data-i18n="video.v6.desc">Video edukasi singkat untuk mengatasi halaman kosong di Microsoft Word.</p>
           </div>
         </article>
         <article class="video-card" data-reveal>
-          <div class="video-frame"><video controls playsinline preload="metadata" aria-label="bantuin.doc: Video Promo Layanan bantuin.doc"><source src="videos/BantuinDocPromo.mp4#t=0.1" type="video/mp4"></video></div>
+          <div class="video-frame"><video controls playsinline preload="metadata" aria-label="bantuin.doc: Video Promo Layanan bantuin.doc" data-i18n-attr="aria-label:video.promo.aria"><source src="videos/BantuinDocPromo.mp4#t=0.1" type="video/mp4"></video></div>
           <div class="video-info">
             <span class="video-label">bantuin.doc · Video Promo</span>
-            <h3>Layanan bantuin.doc</h3>
-            <p>Video promosi layanan bantuan dan perapian dokumen.</p>
+            <h3 data-i18n="video.promo.title">Layanan bantuin.doc</h3>
+            <p data-i18n="video.promo.desc">Video promosi layanan bantuan dan perapian dokumen.</p>
           </div>
         </article>
       </div>
@@ -270,12 +275,12 @@
       <div class="contact-box" data-reveal>
         <span class="cb-tint" aria-hidden="true"></span><span class="cb-doodle cb-doodle--mail" aria-hidden="true"></span><span class="cb-doodle cb-doodle--wa" aria-hidden="true"></span>
         <div>
-          <div class="kicker">Mari Terhubung</div>
-          <h2>Terima kasih telah berkunjung.</h2>
-          <p>Saya terbuka untuk kesempatan dan kolaborasi yang relevan.</p>
+          <div class="kicker" data-i18n="contact.kicker">Mari Terhubung</div>
+          <h2 data-i18n="contact.title">Terima kasih telah berkunjung.</h2>
+          <p data-i18n="contact.desc">Saya terbuka untuk kesempatan dan kolaborasi yang relevan.</p>
         </div>
         <div class="contact-actions">
-          <a class="btn btn-primary" data-fx="mail" href="mailto:pujahariyantoshakti@gmail.com">Kirim Email <span class="arr" aria-hidden="true">↗</span></a>
+          <a class="btn btn-primary" data-fx="mail" href="mailto:pujahariyantoshakti@gmail.com"><span data-i18n="contact.email">Kirim Email</span> <span class="arr" aria-hidden="true">↗</span></a>
           <a class="btn btn-secondary" data-fx="wa" href="https://wa.me/6283160052011" target="_blank" rel="noopener">WhatsApp <span class="arr" aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -286,10 +291,10 @@
 
 <dialog class="cert-dialog" id="certDialog" aria-labelledby="certTitle">
   <div class="cert-bar">
-    <h2 id="certTitle">Sertifikat Kompetensi</h2>
+    <h2 id="certTitle" data-i18n="cert.title">Sertifikat Kompetensi</h2>
     <div class="cert-tools">
-      <a class="cert-newtab" href="sertifikat.pdf" target="_blank" rel="noopener">Buka di tab baru <span aria-hidden="true">↗</span></a>
-      <button class="cert-close" type="button" id="certClose" aria-label="Tutup pratinjau sertifikat"><span></span><span></span></button>
+      <a class="cert-newtab" href="sertifikat.pdf" target="_blank" rel="noopener"><span data-i18n="cert.newTab">Buka di tab baru</span> <span aria-hidden="true">↗</span></a>
+      <button class="cert-close" type="button" id="certClose" aria-label="Tutup pratinjau sertifikat" data-i18n-attr="aria-label:cert.close"><span></span><span></span></button>
     </div>
   </div>
   <div class="cert-body" id="certBody"></div>
@@ -297,11 +302,12 @@
 
 <footer>
   <div class="container">
-    <span>© <span id="year">2026</span> Shakti Puja Hariyanto. Personal CV &amp; Portfolio.</span>
-    <a href="#beranda">Kembali ke atas ↑</a>
+    <span>© <span id="year">2026</span> Shakti Puja Hariyanto. <span data-i18n="footer.tag">Personal CV &amp; Portfolio.</span></span>
+    <a href="#beranda" data-i18n="footer.top">Kembali ke atas ↑</a>
   </div>
 </footer>
 
+<script src="i18n.js"></script>
 <script src="script.js" defer></script>
 </body>
 </html>
