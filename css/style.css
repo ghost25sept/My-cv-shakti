@@ -220,34 +220,19 @@ a:focus-visible,button:focus-visible,video:focus-visible{outline:2px solid var(-
   :root:not([data-theme="dark"]) .theme-btn:hover .theme-sun{transform:rotate(24deg)}
   :root[data-theme="dark"] .theme-btn:hover .theme-moon{transform:rotate(-18deg)}
 }
-/* Organic Liquid Ink reveal: static SVG alpha mask on the captured new frame.
-   The View Transition snapshot is the single temporary overlay; only its transform is animated. */
+/* Direct Ink-in-Water reveal: masks ::view-transition-new(root) straight over the old theme (no opaque curtain).
+   Scoped to html.theme-vt so zero view-transition layers exist while idle. */
+.ink-mask-defs{position:fixed;width:0;height:0;overflow:hidden;pointer-events:none}
 html.theme-vt .theme-glyph{view-transition-name:theme-glyph}
 html.theme-vt *,html.theme-vt *::before,html.theme-vt *::after{transition:none!important}
-::view-transition,::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*){pointer-events:none}
-::view-transition-group(root){animation:none}
-::view-transition-old(root){animation:none;mix-blend-mode:normal;z-index:1}
-::view-transition-new(root){
-  z-index:2;
-  mix-blend-mode:normal;
-  transform-origin:var(--ink-origin-x,50%) var(--ink-origin-y,50%);
-  -webkit-mask-image:url("../assets/ink-organic-mask.svg");
-  mask-image:url("../assets/ink-organic-mask.svg");
-  -webkit-mask-size:100% 100%;
-  mask-size:100% 100%;
-  -webkit-mask-repeat:no-repeat;
-  mask-repeat:no-repeat;
-  animation:ink-organic-reveal 1.9s cubic-bezier(.2,.72,.18,1) both;
-  will-change:transform;
-}
-@keyframes ink-organic-reveal{
-  from{transform:scale(.001)}
-  to{transform:scale(1)}
-}
 @keyframes vtGlyphOutCw{to{opacity:0;transform:rotate(95deg) scale(.5)}}
 @keyframes vtGlyphInCw{from{opacity:0;transform:rotate(-95deg) scale(.5)}}
 @keyframes vtGlyphOutCcw{to{opacity:0;transform:rotate(-95deg) scale(.5)}}
 @keyframes vtGlyphInCcw{from{opacity:0;transform:rotate(95deg) scale(.5)}}
+::view-transition,::view-transition-group(*),::view-transition-image-pair(*),::view-transition-old(*),::view-transition-new(*){pointer-events:none}
+::view-transition-group(root){animation:none}
+::view-transition-old(root){animation:none;mix-blend-mode:normal;z-index:1}
+::view-transition-new(root){animation:none;mix-blend-mode:normal;z-index:2;mask-mode:luminance;-webkit-mask-image:url(#inkRevealMask);mask-image:url(#inkRevealMask);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
 ::view-transition-group(theme-glyph){animation:none;z-index:3}
 ::view-transition-old(theme-glyph){animation:vtGlyphOutCw .68s var(--ease) both;mix-blend-mode:normal}
 ::view-transition-new(theme-glyph){animation:vtGlyphInCw .82s var(--ease-out) both;mix-blend-mode:normal}
