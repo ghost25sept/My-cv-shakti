@@ -18,6 +18,175 @@
     menuBtn.setAttribute('aria-label', open ? t('nav.menuClose', 'Tutup menu navigasi') : t('nav.menuOpen', 'Buka menu navigasi'));
   }
   doc.addEventListener('i18n:change', function () { setMenu(nav.classList.contains('open')); });
+
+  /* ---------- Text scramble on manual language change (visible headlines only) ---------- */
+  var SCR_UPPER = 'ABCDEFGHKLMNPRSTUVXYZ';
+  var SCR_LOWER = 'abcdefghkmnoprstuvxyz';
+  var SCR_STEP_MS = 36;
+  var scrambleNodes = Array.prototype.slice.call(
+    doc.querySelectorAll('.hero [data-i18n="hero.eyebrow"], .hero [data-i18n="hero.greet"], main .kicker[data-i18n], main h2[data-i18n]')
+  );
+  var leadEl = doc.querySelector('.hero [data-i18n="hero.lead"]');
+  var leadAnim = null;
+  var activeScrambles = [];
+  var scrambleRaf = 0;
+
+  function pickGlyph(refChar, upperOnly) {
+    var pool = (upperOnly || (refChar >= 'A' && refChar <= 'Z')) ? SCR_UPPER : SCR_LOWER;
+    return pool.charAt(Math.floor(Math.random() * pool.length));
+  }
+
+  function isWordChar(ch) {
+    return (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9');
+  }
+
+  function finishScramble(item, commit) {
+    var el = item.el;
+    if (item.lockHeight) el.style.minHeight = '';
+    if (item.lockInline) {
+      el.style.display = '';
+      el.style.width = '';
+      el.style.whiteSpace = '';
+    }
+    if (item.addedAria) el.removeAttribute('aria-label');
+    if (commit) el.textContent = item.toText;
+  }
+
+  function cancelScrambles(commit) {
+    if (scrambleRaf) { cancelAnimationFrame(scrambleRaf); scrambleRaf = 0; }
+    for (var i = 0; i < activeScrambles.length; i++) finishScramble(activeScrambles[i], commit);
+    activeScrambles.length = 0;
+    if (leadAnim) { leadAnim.cancel(); leadAnim = null; }
+  }
+
+  function stepScrambles(now) {
+    scrambleRaf = 0;
+    var i = activeScrambles.length;
+    while (i--) {
+      var item = activeScrambles[i];
+      var raw = (now - item.start) / item.dur;
+      if (raw >= 1) {
+        finishScramble(item, true);
+        activeScrambles.splice(i, 1);
+        continue;
+      }
+      var eased = 1 - Math.pow(1 - raw, 2.2);
+      var toSeg = item.toSeg;
+      var locked = Math.floor(eased * toSeg.length);
+      if (locked === item.lastLocked && now - item.lastTick < SCR_STEP_MS) continue;
+      item.lastLocked = locked;
+      item.lastTick = now;
+
+      var visLen = Math.round(item.fromLen + (toSeg.length - item.fromLen) * eased);
+      var trailEnd = Math.min(visLen, locked + item.trail);
+      var frontier = '';
+      for (var j = locked; j < trailEnd; j++) {
+        var ch = toSeg.charAt(j) || item.fromSeg.charAt(j);
+        frontier += isWordChar(ch) ? pickGlyph(ch, item.upperOnly) : ch;
+      }
+      item.settledNode.nodeValue = item.prefix + toSeg.slice(0, locked);
+      item.glyphNode.nodeValue = frontier;
+    }
+    if (activeScrambles.length) scrambleRaf = requestAnimationFrame(stepScrambles);
+  }
+
+  doc.addEventListener('i18n:change', function (e) {
+    var d = e.detail;
+    if (!d || !d.prev || d.prev === d.lang) return;
+    cancelScrambles(false);
+    if (!d.user || reduce.matches) return;
+    var dicts = window.i18n && window.i18n.dictionaries;
+    if (!dicts || !dicts[d.prev] || !dicts[d.lang]) return;
+
+    var vh = window.innerHeight || root.clientHeight;
+    var pending = [];
+    var i;
+    /* Batch all layout reads before mutating the DOM to prevent forced reflows */
+    for (i = 0; i < scrambleNodes.length; i++) {
+      var el = scrambleNodes[i];
+      var key = el.getAttribute('data-i18n');
+      var fromText = dicts[d.prev][key];
+      var toText = dicts[d.lang][key];
+      if (!fromText || !toText || fromText === toText) continue;
+      var rect = el.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= vh || rect.height <= 0) continue;
+      var isEyebrow = key === 'hero.eyebrow';
+      pending.push({
+        el: el,
+        fromText: fromText,
+        toText: toText,
+        rect: rect,
+        isEyebrow: isEyebrow,
+        upperOnly: isEyebrow || el.classList.contains('kicker')
+      });
+    }
+    var leadRect = (leadEl && typeof leadEl.animate === 'function') ? leadEl.getBoundingClientRect() : null;
+
+    var start = performance.now();
+    for (i = 0; i < pending.length; i++) {
+      var p = pending[i];
+      var minLen = Math.min(p.fromText.length, p.toText.length);
+      var diffAt = 0;
+      while (diffAt < minLen && p.fromText.charAt(diffAt) === p.toText.charAt(diffAt)) diffAt++;
+      var prefixEnd = diffAt > 0 ? p.fromText.lastIndexOf(' ', diffAt - 1) + 1 : 0;
+      var prefix = p.toText.slice(0, prefixEnd);
+      var fromSeg = p.fromText.slice(prefixEnd);
+      var toSeg = p.toText.slice(prefixEnd);
+
+      var lockHeight = !p.isEyebrow;
+      var lockInline = p.isEyebrow && p.rect.height < 28;
+      if (lockHeight) p.el.style.minHeight = p.rect.height.toFixed(1) + 'px';
+      if (lockInline) {
+        p.el.style.display = 'inline-block';
+        p.el.style.width = Math.ceil(p.rect.width) + 'px';
+        p.el.style.whiteSpace = 'nowrap';
+      }
+      var addedAria = p.el.getAttribute('aria-hidden') !== 'true' && !p.el.hasAttribute('aria-label');
+      if (addedAria) p.el.setAttribute('aria-label', p.toText);
+
+      var settledNode = doc.createTextNode(prefix);
+      var glyphSpan = doc.createElement('span');
+      glyphSpan.className = 'scr-glyph';
+      glyphSpan.setAttribute('aria-hidden', 'true');
+      var glyphNode = doc.createTextNode('');
+      glyphSpan.appendChild(glyphNode);
+
+      p.el.textContent = '';
+      p.el.appendChild(settledNode);
+      p.el.appendChild(glyphSpan);
+
+      var dur = Math.min(440, Math.max(320, 260 + toSeg.length * 10));
+      activeScrambles.push({
+        el: p.el,
+        toText: p.toText,
+        prefix: prefix,
+        fromSeg: fromSeg,
+        fromLen: fromSeg.length,
+        toSeg: toSeg,
+        upperOnly: p.upperOnly,
+        trail: Math.min(4, Math.max(2, Math.ceil(toSeg.length * 0.35))),
+        dur: dur,
+        start: start,
+        lastTick: -SCR_STEP_MS,
+        lastLocked: -1,
+        lockHeight: lockHeight,
+        lockInline: lockInline,
+        addedAria: addedAria,
+        settledNode: settledNode,
+        glyphNode: glyphNode
+      });
+    }
+
+    if (activeScrambles.length) {
+      stepScrambles(start);
+    }
+
+    if (leadRect && leadRect.bottom > 0 && leadRect.top < vh) {
+      leadAnim = leadEl.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.16,1,.3,1)' });
+      leadAnim.onfinish = leadAnim.oncancel = function () { leadAnim = null; };
+    }
+  });
+  reduce.addEventListener('change', function (e) { if (e.matches) cancelScrambles(true); });
   menuBtn.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
   nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
   doc.addEventListener('click', function (e) { if (!e.target.closest('.topbar')) setMenu(false); });
@@ -26,33 +195,245 @@
   });
   window.matchMedia('(min-width:801px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
 
-  /* ---------- Theme toggle (first paint is handled by the inline script in <head>) ---------- */
+  /* ---------- Theme toggle: direct live Ink-in-Water reveal (no blocking curtain) ---------- */
   var themeBtn = doc.getElementById('themeBtn');
   if (themeBtn) {
+    var INK_DUR = 880;
+    var SVG_NS = 'http://www.w3.org/2000/svg';
     var themeMeta = doc.querySelector('meta[name="theme-color"]');
     var savedTheme = function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
     var current = root.getAttribute('data-theme');
+    var activeVt = null;
+    var holdAnim = null;
+    var inkRaf = 0;
+    var fadeTimer = 0;
+    var maskSvg = null;
+    var inkSeq = 0;
+    var inkSeed = 2;
+
+    var svgEl = function (tag, attrs) {
+      var el = doc.createElementNS(SVG_NS, tag);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    };
     var syncTheme = function () {
       themeBtn.setAttribute('aria-pressed', String(current === 'dark'));
       if (themeMeta) themeMeta.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
     };
+    var clearInkMask = function () {
+      if (inkRaf) { cancelAnimationFrame(inkRaf); inkRaf = 0; }
+      if (holdAnim) { holdAnim.cancel(); holdAnim = null; }
+      clearTimeout(fadeTimer);
+      if (maskSvg && maskSvg.parentNode) maskSvg.parentNode.removeChild(maskSvg);
+      maskSvg = null;
+      root.classList.remove('theme-vt', 'theme-vt-light', 'theme-fade');
+    };
+    var stopActiveTransition = function () {
+      if (activeVt) {
+        var prev = activeVt;
+        activeVt = null;
+        try { prev.skipTransition(); } catch (e) {}
+      }
+      clearInkMask();
+    };
+    var getToggleOrigin = function () {
+      var vw = Math.max(window.innerWidth || 0, root.clientWidth || 0);
+      var vh = Math.max(window.innerHeight || 0, root.clientHeight || 0);
+      var r = themeBtn.getBoundingClientRect();
+      var visible = r.width > 0 && r.height > 0;
+      var x = visible ? r.left + r.width / 2 : vw / 2;
+      var y = visible ? r.top + r.height / 2 : vh / 2;
+      var farX = x > vw / 2 ? 0 : vw;
+      var farY = y > vh / 2 ? 0 : vh;
+      var angle = Math.atan2(farY - y, farX - x) * (180 / Math.PI);
+      var maxR = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
+      return { x: x, y: y, vw: vw, vh: vh, maxR: maxR, angle: angle };
+    };
+    var buildInkMask = function (o, seed) {
+      var maxDim = Math.max(o.vw, o.vh, 320);
+      var pad = Math.round(maxDim * 0.34);
+      var bf = (5.4 / maxDim).toFixed(5);
+      var svg = svgEl('svg', { class: 'ink-mask-defs', width: '0', height: '0', 'aria-hidden': 'true' });
+      var defs = svgEl('defs', {});
+
+      var filter = svgEl('filter', {
+        id: 'inkRevealFilter',
+        filterUnits: 'userSpaceOnUse',
+        x: String(-pad),
+        y: String(-pad),
+        width: String(o.vw + pad * 2),
+        height: String(o.vh + pad * 2),
+        'color-interpolation-filters': 'sRGB'
+      });
+      filter.appendChild(svgEl('feTurbulence', {
+        type: 'fractalNoise',
+        baseFrequency: bf + ' ' + (Number(bf) * 1.12).toFixed(5),
+        numOctaves: '3',
+        seed: String(seed),
+        result: 'noise'
+      }));
+      var disp = svgEl('feDisplacementMap', {
+        in: 'SourceGraphic',
+        in2: 'noise',
+        scale: '0',
+        xChannelSelector: 'R',
+        yChannelSelector: 'G'
+      });
+      filter.appendChild(disp);
+      defs.appendChild(filter);
+
+      var makeGrad = function (id, stops) {
+        var g = svgEl('radialGradient', { id: id });
+        for (var i = 0; i < stops.length; i++) {
+          g.appendChild(svgEl('stop', { offset: stops[i][0], 'stop-color': '#ffffff', 'stop-opacity': stops[i][1] }));
+        }
+        return g;
+      };
+      /* Overlapping transparent-white radial gradients diffuse smoothly without hard dark banding seams */
+      defs.appendChild(makeGrad('inkGradVeil', [['0%', '0.88'], ['48%', '0.54'], ['78%', '0.18'], ['100%', '0']]));
+      defs.appendChild(makeGrad('inkGradPlume', [['0%', '1'], ['52%', '0.86'], ['80%', '0.32'], ['100%', '0']]));
+      defs.appendChild(makeGrad('inkGradCore', [['0%', '1'], ['72%', '1'], ['90%', '0.52'], ['100%', '0']]));
+
+      var mask = svgEl('mask', {
+        id: 'inkRevealMask',
+        maskUnits: 'userSpaceOnUse',
+        maskContentUnits: 'userSpaceOnUse',
+        x: '0',
+        y: '0',
+        width: String(o.vw),
+        height: String(o.vh),
+        style: 'mask-type:luminance'
+      });
+      mask.appendChild(svgEl('rect', { width: String(o.vw), height: String(o.vh), fill: '#000000' }));
+
+      var group = svgEl('g', { filter: 'url(#inkRevealFilter)' });
+      var ox = o.x.toFixed(1);
+      var oy = o.y.toFixed(1);
+      /* Two cross-angled eccentric ellipses + outer feathered veil break circular symmetry naturally */
+      var veil = svgEl('circle', { cx: ox, cy: oy, r: '0', fill: 'url(#inkGradVeil)' });
+      var plumeA = svgEl('ellipse', {
+        cx: ox, cy: oy, rx: '0', ry: '0',
+        fill: 'url(#inkGradPlume)',
+        transform: 'rotate(' + (o.angle + (seed % 2 ? 16 : -14)).toFixed(1) + ' ' + ox + ' ' + oy + ')'
+      });
+      var plumeB = svgEl('ellipse', {
+        cx: ox, cy: oy, rx: '0', ry: '0',
+        fill: 'url(#inkGradPlume)',
+        transform: 'rotate(' + (o.angle + (seed % 2 ? -38 : 34)).toFixed(1) + ' ' + ox + ' ' + oy + ')'
+      });
+      var core = svgEl('circle', { cx: ox, cy: oy, r: '0', fill: 'url(#inkGradCore)' });
+      group.appendChild(veil);
+      group.appendChild(plumeA);
+      group.appendChild(plumeB);
+      group.appendChild(core);
+      mask.appendChild(group);
+      defs.appendChild(mask);
+      svg.appendChild(defs);
+      return { svg: svg, disp: disp, veil: veil, plumeA: plumeA, plumeB: plumeB, core: core, maxDim: maxDim };
+    };
+
     var applyTheme = function (theme) {
+      if (theme === current) return;
+      var seq = ++inkSeq;
+      stopActiveTransition();
       current = theme;
       var swap = function () { root.setAttribute('data-theme', theme); syncTheme(); };
-      if (reduce.matches) { swap(); }
-      else if (doc.startViewTransition) { doc.startViewTransition(swap); } /* one snapshot cross-fade, animated off the main thread */
-      else {
-        root.classList.add('theme-anim');
-        clearTimeout(applyTheme.timer);
-        applyTheme.timer = setTimeout(function () { root.classList.remove('theme-anim'); }, 260);
-        swap();
+      if (reduce.matches || doc.hidden) { swap(); return; }
+
+      if (typeof doc.startViewTransition === 'function') {
+        var o = getToggleOrigin();
+        inkSeed = (inkSeed + 3) % 23 + 1;
+        var rig = buildInkMask(o, inkSeed);
+        maskSvg = rig.svg;
+        doc.body.appendChild(rig.svg);
+        root.classList.add('theme-vt');
+        if (theme === 'light') root.classList.add('theme-vt-light');
+
+        var vt = doc.startViewTransition(swap);
+        activeVt = vt;
+        var peakDisp = rig.maxDim * 0.27;
+
+        var paintMask = function (p) {
+          /* Organic bloom ease: gentle fluid release, expansive glide across the viewport, silky finish */
+          var smooth = p * p * (3 - 2 * p);
+          var out = 1 - Math.pow(1 - p, 2.35);
+          var eVeil = Math.min(1, out * 0.72 + smooth * 0.28);
+          var ePlume = smooth * 0.42 + out * 0.58;
+          var eCore = smooth * 0.55 + out * 0.45;
+          var rVeil = o.maxR * 1.62 * eVeil;
+          var rPlume = o.maxR * 1.48 * ePlume;
+          var rCore = o.maxR * 1.46 * eCore;
+          /* Ramp turbulence up as the ink leaves the button, then relax smoothly at the end so all 4 corners seal */
+          var rampIn = Math.min(1, p / 0.16);
+          var rampOut = p > 0.76 ? Math.max(0, 1 - (p - 0.76) / 0.24) : 1;
+          var dispScale = peakDisp * (0.18 + 0.82 * rampIn) * (rampOut * rampOut * (3 - 2 * rampOut));
+
+          rig.disp.setAttribute('scale', dispScale.toFixed(1));
+          rig.veil.setAttribute('r', rVeil.toFixed(1));
+          rig.plumeA.setAttribute('rx', (rPlume * 1.18).toFixed(1));
+          rig.plumeA.setAttribute('ry', (rPlume * 0.82).toFixed(1));
+          rig.plumeB.setAttribute('rx', (rPlume * 0.84).toFixed(1));
+          rig.plumeB.setAttribute('ry', (rPlume * 1.12).toFixed(1));
+          rig.core.setAttribute('r', rCore.toFixed(1));
+        };
+
+        vt.ready.then(function () {
+          if (seq !== inkSeq) return;
+          holdAnim = root.animate(
+            { opacity: [1, 1] },
+            { duration: INK_DUR + 120, fill: 'both', pseudoElement: '::view-transition-new(root)' }
+          );
+          var start = performance.now();
+          var step = function (now) {
+            if (seq !== inkSeq) return;
+            var p = Math.min(1, (now - start) / INK_DUR);
+            paintMask(p);
+            if (p < 1) {
+              inkRaf = requestAnimationFrame(step);
+            } else {
+              inkRaf = 0;
+              try { vt.skipTransition(); } catch (e) {}
+            }
+          };
+          step(start);
+        }).catch(function () {});
+
+        var finish = function () {
+          if (seq !== inkSeq) return;
+          activeVt = null;
+          clearInkMask();
+        };
+        vt.finished.then(finish, finish);
+        return;
       }
+
+      /* Non-blocking cross-fade fallback for browsers without View Transitions API */
+      root.classList.add('theme-fade');
+      swap();
+      fadeTimer = setTimeout(clearInkMask, 340);
     };
+
+    var portraitWarmed = false;
+    var warmAltPortrait = function () {
+      if (portraitWarmed) return;
+      portraitWarmed = true;
+      var altImg = doc.querySelector(current === 'dark' ? '.portrait-light img' : '.portrait-dark img');
+      if (altImg && typeof altImg.decode === 'function') altImg.decode().catch(function () {});
+    };
+    themeBtn.addEventListener('pointerenter', warmAltPortrait, { once: true });
+    themeBtn.addEventListener('focus', warmAltPortrait, { once: true });
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(warmAltPortrait, { timeout: 2500 });
+    } else {
+      setTimeout(warmAltPortrait, 1200);
+    }
+
     themeBtn.addEventListener('click', function () {
       var next = current === 'dark' ? 'light' : 'dark';
       applyTheme(next);
       try { localStorage.setItem('theme', next); } catch (e) {}
     });
+    reduce.addEventListener('change', function (e) { if (e.matches) { inkSeq++; stopActiveTransition(); } });
     /* with no saved choice, keep following the device setting */
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
       if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light');
@@ -62,7 +443,7 @@
 
   /* ---------- Scroll: header state, progress bar, subtle parallax ---------- */
   var topbar = doc.getElementById('topbar');
-  var parallax = doc.querySelector('.portrait picture');
+  var parallax = doc.querySelector('.portrait');
   var ticking = false;
   function onScroll() {
     if (ticking) return;

@@ -275,7 +275,8 @@
   }
 
   /* ---------- Apply to the page ---------- */
-  function apply(lang) {
+  function apply(lang, isUser) {
+    var prev = current;
     current = lang;
     doc.documentElement.setAttribute('lang', lang);
 
@@ -298,13 +299,13 @@
       btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === lang));
     });
 
-    doc.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang: lang } }));
+    doc.dispatchEvent(new CustomEvent('i18n:change', { detail: { lang: lang, prev: prev, user: !!isUser } }));
   }
 
   function setLang(lang, persist) {
     if (SUPPORTED.indexOf(lang) < 0) return;
     if (persist) { try { localStorage.setItem(STORAGE_KEY, lang); } catch (e) {} }
-    if (lang !== current || !persist) apply(lang);
+    if (lang !== current || !persist) apply(lang, persist);
   }
 
   window.i18n = {
@@ -319,5 +320,5 @@
     btn.addEventListener('click', function () { setLang(btn.getAttribute('data-lang'), true); });
   });
 
-  apply(saved() || detect());
+  apply(saved() || detect(), false);
 })();

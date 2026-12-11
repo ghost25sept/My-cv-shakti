@@ -46,8 +46,10 @@
         <button class="lang-btn" type="button" data-lang="en" lang="en" aria-label="English" title="English" aria-pressed="false"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="#fff" stroke-width="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="12"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="7"/></svg><span aria-hidden="true">EN</span></button>
       </div>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="Mode gelap" data-i18n-attr="aria-label:nav.theme" aria-pressed="false">
-        <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-        <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <span class="theme-glyph" aria-hidden="true">
+          <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </span>
       </button>
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Buka menu navigasi" data-i18n-attr="aria-label:nav.menuOpen" aria-expanded="false" aria-controls="navlinks"><span></span><span></span><span></span></button>
     </div>
@@ -78,10 +80,14 @@
       </div>
       <aside class="profile-card">
         <div class="portrait">
-          <picture>
+          <picture class="portrait-light">
             <source srcset="Profile.avif" type="image/avif">
             <source srcset="Profile.webp" type="image/webp">
             <img src="Profile.png" width="864" height="1152" alt="Foto profil Shakti Puja Hariyanto" data-i18n-attr="alt:hero.photoAlt" fetchpriority="high" decoding="async">
+          </picture>
+          <picture class="portrait-dark">
+            <source srcset="Profile-dark.webp" type="image/webp">
+            <img src="Profile-dark.png" width="864" height="1152" alt="Foto profil Shakti Puja Hariyanto" data-i18n-attr="alt:hero.photoAlt" fetchpriority="low" decoding="async">
           </picture>
         </div>
         <div class="profile-caption"><strong>Shakti Puja Hariyanto</strong><span>Digital Content Creator · AI &amp; Digital Technology</span></div>
