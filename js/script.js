@@ -195,107 +195,248 @@
   });
   window.matchMedia('(min-width:801px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
 
-  /* ---------- Theme toggle: composited organic Ink Reveal ---------- */
+  /* ---------- Theme toggle: direct live Ink-in-Water reveal (no blocking curtain) ---------- */
   var themeBtn = doc.getElementById('themeBtn');
   if (themeBtn) {
+    var INK_DUR = 1880;
+    var SVG_NS = 'http://www.w3.org/2000/svg';
     var themeMeta = doc.querySelector('meta[name="theme-color"]');
     var savedTheme = function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
-    var current = root.getAttribute('data-theme') || 'light';
+    var current = root.getAttribute('data-theme');
     var activeVt = null;
-    var transitionSeq = 0;
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var holdAnim = null;
+    var inkRaf = 0;
+    var fadeTimer = 0;
+    var maskSvg = null;
+    var inkSeq = 0;
+    var inkSeed = 2;
 
+    var svgEl = function (tag, attrs) {
+      var el = doc.createElementNS(SVG_NS, tag);
+      for (var k in attrs) el.setAttribute(k, attrs[k]);
+      return el;
+    };
     var syncTheme = function () {
       themeBtn.setAttribute('aria-pressed', String(current === 'dark'));
       if (themeMeta) themeMeta.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
     };
-    var clearTransition = function () {
+    var clearInkMask = function () {
+      if (inkRaf) { cancelAnimationFrame(inkRaf); inkRaf = 0; }
+      if (holdAnim) { holdAnim.cancel(); holdAnim = null; }
+      clearTimeout(fadeTimer);
+      if (maskSvg && maskSvg.parentNode) maskSvg.parentNode.removeChild(maskSvg);
+      maskSvg = null;
       root.classList.remove('theme-vt', 'theme-vt-light', 'theme-fade');
-      root.style.removeProperty('--ink-origin-x');
-      root.style.removeProperty('--ink-origin-y');
     };
-    var stopTransition = function () {
-      transitionSeq++;
+    var stopActiveTransition = function () {
       if (activeVt) {
-        var previous = activeVt;
+        var prev = activeVt;
         activeVt = null;
-        try { previous.skipTransition(); } catch (e) {}
+        try { prev.skipTransition(); } catch (e) {}
       }
-      clearTransition();
+      clearInkMask();
     };
+    var getToggleOrigin = function () {
+      var vw = Math.max(window.innerWidth || 0, root.clientWidth || 0);
+      var vh = Math.max(window.innerHeight || 0, root.clientHeight || 0);
+      var r = themeBtn.getBoundingClientRect();
+      var visible = r.width > 0 && r.height > 0;
+      var x = visible ? r.left + r.width / 2 : vw / 2;
+      var y = visible ? r.top + r.height / 2 : vh / 2;
+      var farX = x > vw / 2 ? 0 : vw;
+      var farY = y > vh / 2 ? 0 : vh;
+      var angle = Math.atan2(farY - y, farX - x) * (180 / Math.PI);
+      var maxR = Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y));
+      return { x: x, y: y, vw: vw, vh: vh, maxR: maxR, angle: angle };
+    };
+    var buildInkMask = function (o, seed) {
+      var maxDim = Math.max(o.vw, o.vh, 320);
+      var pad = Math.round(maxDim * 0.34);
+      var bf = (5.4 / maxDim).toFixed(5);
+      var svg = svgEl('svg', { class: 'ink-mask-defs', width: '0', height: '0', 'aria-hidden': 'true' });
+      var defs = svgEl('defs', {});
+
+      var filter = svgEl('filter', {
+        id: 'inkRevealFilter',
+        filterUnits: 'userSpaceOnUse',
+        x: String(-pad),
+        y: String(-pad),
+        width: String(o.vw + pad * 2),
+        height: String(o.vh + pad * 2),
+        'color-interpolation-filters': 'sRGB'
+      });
+      filter.appendChild(svgEl('feTurbulence', {
+        type: 'fractalNoise',
+        baseFrequency: bf + ' ' + (Number(bf) * 1.12).toFixed(5),
+        numOctaves: '3',
+        seed: String(seed),
+        result: 'noise'
+      }));
+      var disp = svgEl('feDisplacementMap', {
+        in: 'SourceGraphic',
+        in2: 'noise',
+        scale: '0',
+        xChannelSelector: 'R',
+        yChannelSelector: 'G'
+      });
+      filter.appendChild(disp);
+      defs.appendChild(filter);
+
+      var makeGrad = function (id, stops) {
+        var g = svgEl('radialGradient', { id: id });
+        for (var i = 0; i < stops.length; i++) {
+          g.appendChild(svgEl('stop', { offset: stops[i][0], 'stop-color': '#ffffff', 'stop-opacity': stops[i][1] }));
+        }
+        return g;
+      };
+      /* Overlapping transparent-white radial gradients diffuse smoothly without hard dark banding seams */
+      defs.appendChild(makeGrad('inkGradVeil', [['0%', '0.88'], ['48%', '0.54'], ['78%', '0.18'], ['100%', '0']]));
+      defs.appendChild(makeGrad('inkGradPlume', [['0%', '1'], ['52%', '0.86'], ['80%', '0.32'], ['100%', '0']]));
+      defs.appendChild(makeGrad('inkGradCore', [['0%', '1'], ['72%', '1'], ['90%', '0.52'], ['100%', '0']]));
+
+      var mask = svgEl('mask', {
+        id: 'inkRevealMask',
+        maskUnits: 'userSpaceOnUse',
+        maskContentUnits: 'userSpaceOnUse',
+        x: '0',
+        y: '0',
+        width: String(o.vw),
+        height: String(o.vh),
+        style: 'mask-type:luminance'
+      });
+      mask.appendChild(svgEl('rect', { width: String(o.vw), height: String(o.vh), fill: '#000000' }));
+
+      var group = svgEl('g', { filter: 'url(#inkRevealFilter)' });
+      var ox = o.x.toFixed(1);
+      var oy = o.y.toFixed(1);
+      /* Two cross-angled eccentric ellipses + outer feathered veil break circular symmetry naturally */
+      var veil = svgEl('circle', { cx: ox, cy: oy, r: '0', fill: 'url(#inkGradVeil)' });
+      var plumeA = svgEl('ellipse', {
+        cx: ox, cy: oy, rx: '0', ry: '0',
+        fill: 'url(#inkGradPlume)',
+        transform: 'rotate(' + (o.angle + (seed % 2 ? 16 : -14)).toFixed(1) + ' ' + ox + ' ' + oy + ')'
+      });
+      var plumeB = svgEl('ellipse', {
+        cx: ox, cy: oy, rx: '0', ry: '0',
+        fill: 'url(#inkGradPlume)',
+        transform: 'rotate(' + (o.angle + (seed % 2 ? -38 : 34)).toFixed(1) + ' ' + ox + ' ' + oy + ')'
+      });
+      var core = svgEl('circle', { cx: ox, cy: oy, r: '0', fill: 'url(#inkGradCore)' });
+      group.appendChild(veil);
+      group.appendChild(plumeA);
+      group.appendChild(plumeB);
+      group.appendChild(core);
+      mask.appendChild(group);
+      defs.appendChild(mask);
+      svg.appendChild(defs);
+      return { svg: svg, disp: disp, veil: veil, plumeA: plumeA, plumeB: plumeB, core: core, maxDim: maxDim };
+    };
+
     var applyTheme = function (theme) {
       if (theme === current) return;
-      stopTransition();
-      var seq = transitionSeq;
-      var swap = function () {
-        current = theme;
-        root.setAttribute('data-theme', theme);
-        syncTheme();
-      };
-
-      if (reduceMotion.matches || doc.hidden) {
-        swap();
-        return;
-      }
+      var seq = ++inkSeq;
+      stopActiveTransition();
+      current = theme;
+      var swap = function () { root.setAttribute('data-theme', theme); syncTheme(); };
+      if (reduce.matches || doc.hidden) { swap(); return; }
 
       if (typeof doc.startViewTransition === 'function') {
-        var bounds = themeBtn.getBoundingClientRect();
-        var x = bounds.width && bounds.height ? bounds.left + bounds.width / 2 : window.innerWidth / 2;
-        var y = bounds.width && bounds.height ? bounds.top + bounds.height / 2 : window.innerHeight / 2;
-        root.style.setProperty('--ink-origin-x', x + 'px');
-        root.style.setProperty('--ink-origin-y', y + 'px');
+        var o = getToggleOrigin();
+        inkSeed = (inkSeed + 3) % 23 + 1;
+        var rig = buildInkMask(o, inkSeed);
+        maskSvg = rig.svg;
+        doc.body.appendChild(rig.svg);
         root.classList.add('theme-vt');
         if (theme === 'light') root.classList.add('theme-vt-light');
 
-        var vt;
-        try {
-          vt = doc.startViewTransition(swap);
-          activeVt = vt;
-        } catch (e) {
-          clearTransition();
-          swap();
-          return;
-        }
+        var vt = doc.startViewTransition(swap);
+        activeVt = vt;
+        var peakDisp = rig.maxDim * 0.34;
+
+        var paintMask = function (p) {
+          /* Organic bloom ease: unhurried release, broad fluid glide across the viewport, imperceptible settle */
+          var smoother = p * p * p * (p * (p * 6 - 15) + 10);
+          var out = 1 - Math.pow(1 - p, 2.05);
+          var eVeil = Math.min(1, out * 0.56 + smoother * 0.44);
+          var ePlume = out * 0.44 + smoother * 0.56;
+          var eCore = out * 0.34 + smoother * 0.66;
+          var rVeil = o.maxR * 1.62 * eVeil;
+          var rPlume = o.maxR * 1.48 * ePlume;
+          var rCore = o.maxR * 1.46 * eCore;
+          /* Ramp turbulence up smoothly as ink drifts off the toggle, then relax gently so all 4 corners seal */
+          var rampIn = Math.min(1, p / 0.22);
+          var smoothIn = rampIn * rampIn * (3 - 2 * rampIn);
+          var rampOut = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
+          var smoothOut = rampOut * rampOut * (3 - 2 * rampOut);
+          var dispScale = peakDisp * (0.14 + 0.86 * smoothIn) * smoothOut;
+
+          rig.disp.setAttribute('scale', dispScale.toFixed(1));
+          rig.veil.setAttribute('r', rVeil.toFixed(1));
+          rig.plumeA.setAttribute('rx', (rPlume * 1.18).toFixed(1));
+          rig.plumeA.setAttribute('ry', (rPlume * 0.82).toFixed(1));
+          rig.plumeB.setAttribute('rx', (rPlume * 0.84).toFixed(1));
+          rig.plumeB.setAttribute('ry', (rPlume * 1.12).toFixed(1));
+          rig.core.setAttribute('r', rCore.toFixed(1));
+        };
+
+        vt.ready.then(function () {
+          if (seq !== inkSeq) return;
+          holdAnim = root.animate(
+            { opacity: [1, 1] },
+            { duration: INK_DUR + 160, fill: 'both', pseudoElement: '::view-transition-new(root)' }
+          );
+          var start = performance.now();
+          var step = function (now) {
+            if (seq !== inkSeq) return;
+            var p = Math.min(1, (now - start) / INK_DUR);
+            paintMask(p);
+            if (p < 1) {
+              inkRaf = requestAnimationFrame(step);
+            } else {
+              inkRaf = 0;
+              try { vt.skipTransition(); } catch (e) {}
+            }
+          };
+          step(start);
+        }).catch(function () {});
+
         var finish = function () {
-          if (seq !== transitionSeq) return;
-          if (activeVt === vt) activeVt = null;
-          clearTransition();
+          if (seq !== inkSeq) return;
+          activeVt = null;
+          clearInkMask();
         };
         vt.finished.then(finish, finish);
         return;
       }
 
+      /* Non-blocking cross-fade fallback for browsers without View Transitions API */
       root.classList.add('theme-fade');
       swap();
-      window.setTimeout(function () {
-        if (seq === transitionSeq) clearTransition();
-      }, 520);
+      fadeTimer = setTimeout(clearInkMask, 560);
     };
+
+    var portraitWarmed = false;
+    var warmAltPortrait = function () {
+      if (portraitWarmed) return;
+      portraitWarmed = true;
+      var altImg = doc.querySelector(current === 'dark' ? '.portrait-light img' : '.portrait-dark img');
+      if (altImg && typeof altImg.decode === 'function') altImg.decode().catch(function () {});
+    };
+    themeBtn.addEventListener('pointerenter', warmAltPortrait, { once: true });
+    themeBtn.addEventListener('focus', warmAltPortrait, { once: true });
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(warmAltPortrait, { timeout: 2500 });
+    } else {
+      setTimeout(warmAltPortrait, 1200);
+    }
 
     themeBtn.addEventListener('click', function () {
       var next = current === 'dark' ? 'light' : 'dark';
       applyTheme(next);
       try { localStorage.setItem('theme', next); } catch (e) {}
     });
-
-    reduceMotion.addEventListener('change', function (e) {
-      if (e.matches) {
-        stopTransition();
-        var preference = savedTheme();
-        if (preference === 'light' || preference === 'dark') {
-          current = preference;
-          root.setAttribute('data-theme', current);
-          syncTheme();
-        }
-      }
-    });
-    doc.addEventListener('visibilitychange', function () {
-      if (doc.hidden && activeVt) {
-        stopTransition();
-        current = root.getAttribute('data-theme') || current;
-        syncTheme();
-      }
-    });
+    reduce.addEventListener('change', function (e) { if (e.matches) { inkSeq++; stopActiveTransition(); } });
+    /* with no saved choice, keep following the device setting */
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) {
       if (!savedTheme()) applyTheme(e.matches ? 'dark' : 'light');
     });
