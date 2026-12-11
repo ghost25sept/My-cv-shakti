@@ -244,6 +244,10 @@ html.theme-vt *,html.theme-vt *::before,html.theme-vt *::after{transition:none!i
   from{transform:scale(.001)}
   to{transform:scale(1)}
 }
+@keyframes vtGlyphOutCw{to{opacity:0;transform:rotate(95deg) scale(.5)}}
+@keyframes vtGlyphInCw{from{opacity:0;transform:rotate(-95deg) scale(.5)}}
+@keyframes vtGlyphOutCcw{to{opacity:0;transform:rotate(-95deg) scale(.5)}}
+@keyframes vtGlyphInCcw{from{opacity:0;transform:rotate(95deg) scale(.5)}}
 ::view-transition-group(theme-glyph){animation:none;z-index:3}
 ::view-transition-old(theme-glyph){animation:vtGlyphOutCw .68s var(--ease) both;mix-blend-mode:normal}
 ::view-transition-new(theme-glyph){animation:vtGlyphInCw .82s var(--ease-out) both;mix-blend-mode:normal}
