@@ -10,6 +10,7 @@ const BLOCKED_FILES = new Set([
   '/server.js',
   '/package.json',
   '/package-lock.json',
+  '/bun.lock',
   '/metadata.json',
   '/README.md',
 ]);

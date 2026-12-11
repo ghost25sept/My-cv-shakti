@@ -575,9 +575,9 @@
         e.preventDefault();
         if (!certBody.firstChild) {
           certBody.innerHTML =
-            '<object data="sertifikat.pdf#view=FitH" type="application/pdf" aria-label="' + t('cert.previewLabel', 'Pratinjau sertifikat (PDF)') + '">' +
+            '<object data="assets/documents/sertifikat-kompetensi.pdf#view=FitH" type="application/pdf" aria-label="' + t('cert.previewLabel', 'Pratinjau sertifikat (PDF)') + '">' +
             '<div class="cert-fallback"><p>' + t('cert.noPreview', 'Pratinjau PDF tidak didukung di browser ini.') + '</p>' +
-            '<a class="btn btn-primary" href="sertifikat.pdf" target="_blank" rel="noopener">' + t('cert.open', 'Buka sertifikat ↗') + '</a></div></object>';
+            '<a class="btn btn-primary" href="assets/documents/sertifikat-kompetensi.pdf" target="_blank" rel="noopener">' + t('cert.open', 'Buka sertifikat ↗') + '</a></div></object>';
         }
         dlg.showModal();
         doc.body.classList.add('modal-open');

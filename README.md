@@ -1,40 +1,66 @@
-# My-cv-shakti
+# My CV Shakti
 
-Website CV dan portofolio Shakti Puja Hariyanto. Situs statis (HTML, CSS, JavaScript tanpa dependensi), dipublikasikan lewat GitHub Pages.
+Website CV dan portofolio pribadi **Shakti Puja Hariyanto**. Dibangun sebagai situs statis bilingual (Bahasa Indonesia & Inggris) dengan HTML, CSS, dan JavaScript murni sehingga siap langsung dipublikasikan melalui **GitHub Pages**.
 
-## Struktur
+## Struktur Folder
 
-| Berkas | Fungsi |
-| --- | --- |
-| `index.html` | Struktur halaman dan konten |
-| `style.css` | Seluruh gaya, responsif, cetak, animasi, dan token warna tema terang/gelap |
-| `i18n.js` | Dua bahasa (Indonesia/Inggris): kamus teks, deteksi bahasa browser, tombol ID/EN |
-| `script.js` | Menu, tombol tema, efek scroll, hover doodle, dan pratinjau sertifikat |
-| `Profile.avif` / `Profile.webp` / `Profile.png` | Foto profil (AVIF dan WebP dipakai browser modern, PNG sebagai cadangan) |
-| `CV_Shakti Puja Hariyanto.pdf` / `CV_Shakti Puja Hariyanto EN.pdf` | CV untuk diunduh atau dicetak (Indonesia dan Inggris; tombol unduh memilih sesuai bahasa) |
-| `sertifikat.pdf` | Sertifikat kompetensi |
-| `videos/` | Video portofolio |
+```text
+.
+├── index.html                                         # Halaman utama (entry point GitHub Pages)
+├── css/
+│   └── style.css                                      # Gaya utama, token tema, animasi, responsif, dan mode cetak
+├── js/
+│   ├── i18n.js                                        # Kamus ID/EN, deteksi bahasa browser, dan tombol toggle bendera
+│   └── script.js                                      # Transisi tema Ink in Water, text scramble, scroll reveal, hover doodle, dan modal sertifikat
+├── assets/
+│   ├── icons/
+│   │   ├── favicon.svg                                # Ikon situs vektor
+│   │   └── favicon.ico                                # Ikon situs fallback
+│   ├── images/
+│   │   ├── profile-light.avif                         # Foto profil mode terang (AVIF)
+│   │   ├── profile-light.webp                         # Foto profil mode terang (WebP)
+│   │   ├── profile-light.png                          # Foto profil mode terang (PNG fallback & cetak)
+│   │   ├── profile-dark.webp                          # Foto profil mode gelap (WebP)
+│   │   └── profile-dark.png                           # Foto profil mode gelap (PNG fallback)
+│   ├── videos/
+│   │   ├── word-hacks-ep002-daftar-isi.mp4            # Video showcase Word Hacks EP002
+│   │   ├── word-hacks-ep006-halaman-kosong.mp4        # Video showcase Word Hacks EP006
+│   │   └── bantuin-doc-promo.mp4                      # (Tambahkan secara manual jika berkas video promo tersedia)
+│   └── documents/
+│       ├── cv-shakti-puja-hariyanto-id.pdf            # CV PDF versi Bahasa Indonesia
+│       ├── cv-shakti-puja-hariyanto-en.pdf            # CV PDF versi Bahasa Inggris
+│       └── sertifikat-kompetensi.pdf                  # Pratinjau & unduhan sertifikat kompetensi
+├── server.js                                          # Server statis lokal (Node.js / Express, port 3000)
+├── package.json                                       # Konfigurasi skrip lokal (dev, start, build, lint)
+├── .gitignore                                         # Aturan berkas yang diabaikan Git
+└── README.md                                          # Dokumentasi repository
+```
 
-## Tema terang dan gelap
+## Fitur Utama
 
-- Tombol matahari/bulan ada di navbar. Pilihan disimpan di `localStorage` (kunci `theme`).
-- Tanpa pilihan tersimpan, tema mengikuti pengaturan perangkat (`prefers-color-scheme`).
-- Warna dikelola lewat CSS variables di `style.css`: blok `:root` untuk tema terang, `:root[data-theme="dark"]` untuk tema gelap.
-- Script kecil di `<head>` `index.html` memasang `data-theme` sebelum halaman tampil, supaya tidak ada kilatan tema terang.
-- Mode cetak CV selalu memakai tema terang.
+- **Tema Terang & Gelap:** Tombol matahari/bulan di navbar dengan transisi *Ink in Water* (menggunakan View Transitions API dengan fallback *cross-fade*), adaptasi pencahayaan serta foto profil khusus Dark Mode, penyimpanan preferensi di `localStorage` (`theme`), dan mode cetak yang selalu terang.
+- **Dwi Bahasa (ID / EN):** Satu tombol bendera di navbar dengan tooltip melayang saat hover/fokus keyboard, animasi *text scramble* pada judul yang terlihat, deteksi awal dari `navigator.languages`, penyimpanan di `localStorage` (`lang`), serta pembaruan otomatis tautan unduhan CV dan metadata halaman.
+- **Aksesibilitas & Performa:** Mendukung `prefers-reduced-motion`, navigasi keyboard, serta format gambar modern (AVIF/WebP dengan fallback PNG).
 
-## Bahasa (Indonesia / Inggris)
+## Menjalankan Secara Lokal
 
-- Bahasa dipilih otomatis dari preferensi browser (`navigator.languages`); bahasa yang tidak didukung memakai Inggris. IP dan lokasi tidak dipakai.
-- Tombol **ID / EN** di navbar mengganti bahasa tanpa reload. Pilihan manual disimpan di `localStorage` (kunci `lang`) dan menang atas bahasa browser.
-- Semua teks ada di `i18n.js` (objek `DICT`, blok `id` dan `en` dengan kunci yang sama). Di `index.html`, teks diberi `data-i18n="kunci"`, dan atribut (aria-label, alt, meta) lewat `data-i18n-attr="atribut:kunci"`. Teks Indonesia di HTML tetap ada sebagai cadangan tanpa JavaScript.
-- Menambah atau mengubah teks: edit kunci yang sama di kedua blok. Nama orang, perusahaan, produk, URL, dan username tidak diterjemahkan.
-- `lang`, `<title>`, meta description, dan Open Graph ikut berganti.
-
-## Menjalankan secara lokal
+**Menggunakan Python (tanpa instalasi):**
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Lalu buka `http://localhost:8000`.
+Buka `http://localhost:8000`.
+
+**Menggunakan Node.js (Express):**
+
+```bash
+npm install
+npm start
+```
+
+Buka `http://localhost:3000`.
+
+## Publikasi GitHub Pages
+
+Seluruh path aset memakai tautan relatif terhadap `index.html`, sehingga langsung kompatibel dengan GitHub Pages (baik domain kustom maupun subpath seperti `/My-cv-shakti/`). Aktifkan **Settings → Pages → Deploy from a branch** pada branch utama folder `/ (root)`.

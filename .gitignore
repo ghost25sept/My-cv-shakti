@@ -1,8 +1,26 @@
+# Sistem operasi
 .DS_Store
 Thumbs.db
-*.log
-node_modules/
+desktop.ini
+
+# Editor & IDE
 .vscode/
 .idea/
+*.swp
+*.swo
+
+# Dependensi & lingkungan lokal
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Log & berkas sementara
+*.log
 *.tmp
 *.bak
+_tmp_*
+
+# Internal workspace
+.aistudio/
+dist/
