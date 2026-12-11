@@ -90,6 +90,20 @@
   window.addEventListener('resize', onScroll);
   onScroll();
 
+  /* ---------- Hero glow/drift: pause infinite animations outside viewport ---------- */
+  var heroSec = doc.querySelector('.hero');
+  if (heroSec && 'IntersectionObserver' in window) {
+    var heroIo = new IntersectionObserver(function (entries) {
+      if (reduce.matches) return;
+      heroSec.classList.toggle('is-paused', !entries[0].isIntersecting);
+    }, { threshold: 0 });
+    if (!reduce.matches) heroIo.observe(heroSec);
+    reduce.addEventListener('change', function (e) {
+      if (e.matches) { heroIo.disconnect(); heroSec.classList.remove('is-paused'); }
+      else { heroIo.observe(heroSec); }
+    });
+  }
+
   /* ---------- Reveal on scroll with staggered delay ---------- */
   var items = Array.prototype.slice.call(doc.querySelectorAll('[data-reveal]'));
   items.forEach(function (el) {

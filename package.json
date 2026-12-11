@@ -1,0 +1,16 @@
+{
+  "name": "my-cv-shakti",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CV dan portofolio Shakti Puja Hariyanto, kreator konten digital di bidang teknologi dan AI, Kab. Malang, Jawa Timur.",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check i18n.js && node --check script.js",
+    "lint": "node --check server.js && node --check i18n.js && node --check script.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
