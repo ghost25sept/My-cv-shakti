@@ -178,8 +178,14 @@ a:focus-visible,button:focus-visible,video:focus-visible{outline:2px solid var(-
 .theme-moon{opacity:0;transform:rotate(-70deg) scale(.5)}
 :root[data-theme="dark"] .theme-sun{opacity:0;transform:rotate(70deg) scale(.5)}
 :root[data-theme="dark"] .theme-moon{opacity:1;transform:none}
-/* Smooth cross-fade while switching (class is set by script.js for ~0.45s, skipped for reduced motion) */
-html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .45s var(--ease),color .45s var(--ease),border-color .45s var(--ease),box-shadow .45s var(--ease),fill .45s var(--ease),stroke .45s var(--ease)!important}
+/* Theme switch: browsers with View Transitions cross-fade one page snapshot on the compositor (no per-element restyle).
+   Others fall back to a short, colour-only transition (class set by script.js; skipped for reduced motion). */
+/* old snapshot stays still and opaque; only the new one fades in (opacity only, normal blend = cheapest cross-fade) */
+@keyframes themeFade{from{opacity:0}to{opacity:1}}
+::view-transition-group(root){animation:none}
+::view-transition-old(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:themeFade .22s ease-in-out both;mix-blend-mode:normal}
+html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .22s ease-in-out,color .22s ease-in-out,border-color .22s ease-in-out,fill .22s ease-in-out,box-shadow .22s ease-in-out!important}
 html.theme-anim .theme-btn svg{transition:opacity .35s var(--ease),transform .5s var(--ease)!important}
 
 /* ==========================================================

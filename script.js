@@ -27,21 +27,25 @@
   if (themeBtn) {
     var themeMeta = doc.querySelector('meta[name="theme-color"]');
     var savedTheme = function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
+    var current = root.getAttribute('data-theme');
     var syncTheme = function () {
-      themeBtn.setAttribute('aria-pressed', String(root.getAttribute('data-theme') === 'dark'));
+      themeBtn.setAttribute('aria-pressed', String(current === 'dark'));
       if (themeMeta) themeMeta.setAttribute('content', getComputedStyle(root).getPropertyValue('--paper').trim());
     };
     var applyTheme = function (theme) {
-      if (!reduce.matches) {
+      current = theme;
+      var swap = function () { root.setAttribute('data-theme', theme); syncTheme(); };
+      if (reduce.matches) { swap(); }
+      else if (doc.startViewTransition) { doc.startViewTransition(swap); } /* one snapshot cross-fade, animated off the main thread */
+      else {
         root.classList.add('theme-anim');
         clearTimeout(applyTheme.timer);
-        applyTheme.timer = setTimeout(function () { root.classList.remove('theme-anim'); }, 450);
+        applyTheme.timer = setTimeout(function () { root.classList.remove('theme-anim'); }, 260);
+        swap();
       }
-      root.setAttribute('data-theme', theme);
-      syncTheme();
     };
     themeBtn.addEventListener('click', function () {
-      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      var next = current === 'dark' ? 'light' : 'dark';
       applyTheme(next);
       try { localStorage.setItem('theme', next); } catch (e) {}
     });
