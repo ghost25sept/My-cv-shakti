@@ -11,7 +11,7 @@ Website CV dan portofolio Shakti Puja Hariyanto. Situs statis (HTML, CSS, JavaSc
 | `i18n.js` | Dua bahasa (Indonesia/Inggris): kamus teks, deteksi bahasa browser, tombol ID/EN |
 | `script.js` | Menu, tombol tema, efek scroll, hover doodle, dan pratinjau sertifikat |
 | `Profile.avif` / `Profile.webp` / `Profile.png` | Foto profil (AVIF dan WebP dipakai browser modern, PNG sebagai cadangan) |
-| `CV_Shakti Puja Hariyanto.pdf` | CV untuk diunduh atau dicetak |
+| `CV_Shakti Puja Hariyanto.pdf` / `CV_Shakti Puja Hariyanto EN.pdf` | CV untuk diunduh atau dicetak (Indonesia dan Inggris; tombol unduh memilih sesuai bahasa) |
 | `sertifikat.pdf` | Sertifikat kompetensi |
 | `videos/` | Video portofolio |
 
