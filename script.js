@@ -22,7 +22,7 @@
   /* ---------- Text scramble on manual language change (visible headlines only) ---------- */
   var SCR_UPPER = 'ABCDEFGHKLMNPRSTUVXYZ';
   var SCR_LOWER = 'abcdefghkmnoprstuvxyz';
-  var SCR_STEP_MS = 36;
+  var SCR_STEP_MS = 52;
   var scrambleNodes = Array.prototype.slice.call(
     doc.querySelectorAll('.hero [data-i18n="hero.eyebrow"], .hero [data-i18n="hero.greet"], main .kicker[data-i18n], main h2[data-i18n]')
   );
@@ -70,7 +70,7 @@
         activeScrambles.splice(i, 1);
         continue;
       }
-      var eased = 1 - Math.pow(1 - raw, 2.2);
+      var eased = 1 - Math.pow(1 - raw, 2.65);
       var toSeg = item.toSeg;
       var locked = Math.floor(eased * toSeg.length);
       if (locked === item.lastLocked && now - item.lastTick < SCR_STEP_MS) continue;
@@ -155,7 +155,7 @@
       p.el.appendChild(settledNode);
       p.el.appendChild(glyphSpan);
 
-      var dur = Math.min(440, Math.max(320, 260 + toSeg.length * 10));
+      var dur = Math.min(680, Math.max(490, 400 + toSeg.length * 15));
       activeScrambles.push({
         el: p.el,
         toText: p.toText,
@@ -182,7 +182,7 @@
     }
 
     if (leadRect && leadRect.bottom > 0 && leadRect.top < vh) {
-      leadAnim = leadEl.animate([{ opacity: 0.45 }, { opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.16,1,.3,1)' });
+      leadAnim = leadEl.animate([{ opacity: 0.38 }, { opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.19,1,.22,1)' });
       leadAnim.onfinish = leadAnim.oncancel = function () { leadAnim = null; };
     }
   });
@@ -198,7 +198,7 @@
   /* ---------- Theme toggle: direct live Ink-in-Water reveal (no blocking curtain) ---------- */
   var themeBtn = doc.getElementById('themeBtn');
   if (themeBtn) {
-    var INK_DUR = 880;
+    var INK_DUR = 1360;
     var SVG_NS = 'http://www.w3.org/2000/svg';
     var themeMeta = doc.querySelector('meta[name="theme-color"]');
     var savedTheme = function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
@@ -354,19 +354,21 @@
         var peakDisp = rig.maxDim * 0.27;
 
         var paintMask = function (p) {
-          /* Organic bloom ease: gentle fluid release, expansive glide across the viewport, silky finish */
-          var smooth = p * p * (3 - 2 * p);
-          var out = 1 - Math.pow(1 - p, 2.35);
-          var eVeil = Math.min(1, out * 0.72 + smooth * 0.28);
-          var ePlume = smooth * 0.42 + out * 0.58;
-          var eCore = smooth * 0.55 + out * 0.45;
+          /* Organic bloom ease: unhurried release, broad fluid glide across the viewport, imperceptible settle */
+          var smoother = p * p * p * (p * (p * 6 - 15) + 10);
+          var out = 1 - Math.pow(1 - p, 2.05);
+          var eVeil = Math.min(1, out * 0.56 + smoother * 0.44);
+          var ePlume = out * 0.44 + smoother * 0.56;
+          var eCore = out * 0.34 + smoother * 0.66;
           var rVeil = o.maxR * 1.62 * eVeil;
           var rPlume = o.maxR * 1.48 * ePlume;
           var rCore = o.maxR * 1.46 * eCore;
-          /* Ramp turbulence up as the ink leaves the button, then relax smoothly at the end so all 4 corners seal */
-          var rampIn = Math.min(1, p / 0.16);
-          var rampOut = p > 0.76 ? Math.max(0, 1 - (p - 0.76) / 0.24) : 1;
-          var dispScale = peakDisp * (0.18 + 0.82 * rampIn) * (rampOut * rampOut * (3 - 2 * rampOut));
+          /* Ramp turbulence up smoothly as ink drifts off the toggle, then relax gently so all 4 corners seal */
+          var rampIn = Math.min(1, p / 0.22);
+          var smoothIn = rampIn * rampIn * (3 - 2 * rampIn);
+          var rampOut = p > 0.72 ? Math.max(0, 1 - (p - 0.72) / 0.28) : 1;
+          var smoothOut = rampOut * rampOut * (3 - 2 * rampOut);
+          var dispScale = peakDisp * (0.14 + 0.86 * smoothIn) * smoothOut;
 
           rig.disp.setAttribute('scale', dispScale.toFixed(1));
           rig.veil.setAttribute('r', rVeil.toFixed(1));
@@ -381,7 +383,7 @@
           if (seq !== inkSeq) return;
           holdAnim = root.animate(
             { opacity: [1, 1] },
-            { duration: INK_DUR + 120, fill: 'both', pseudoElement: '::view-transition-new(root)' }
+            { duration: INK_DUR + 160, fill: 'both', pseudoElement: '::view-transition-new(root)' }
           );
           var start = performance.now();
           var step = function (now) {
@@ -410,7 +412,7 @@
       /* Non-blocking cross-fade fallback for browsers without View Transitions API */
       root.classList.add('theme-fade');
       swap();
-      fadeTimer = setTimeout(clearInkMask, 340);
+      fadeTimer = setTimeout(clearInkMask, 560);
     };
 
     var portraitWarmed = false;
@@ -489,7 +491,7 @@
   var items = Array.prototype.slice.call(doc.querySelectorAll('[data-reveal]'));
   items.forEach(function (el) {
     var sibs = Array.prototype.filter.call(el.parentElement.children, function (c) { return c.hasAttribute('data-reveal'); });
-    el.style.setProperty('--d', Math.min(sibs.indexOf(el), 6) * 80 + 'ms');
+    el.style.setProperty('--d', Math.min(sibs.indexOf(el), 6) * 125 + 'ms');
   });
   if ('IntersectionObserver' in window && !reduce.matches) {
     var io = new IntersectionObserver(function (entries) {
