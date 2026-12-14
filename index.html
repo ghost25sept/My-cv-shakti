@@ -6,14 +6,48 @@
   <meta name="description" content="CV dan portofolio Shakti Puja Hariyanto, kreator konten digital di bidang teknologi dan AI, Kab. Malang, Jawa Timur." data-i18n-attr="content:meta.description">
   <meta name="theme-color" content="#f7f6f3">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Shakti Puja Hariyanto">
   <meta property="og:title" content="Shakti Puja Hariyanto | CV & Portofolio" data-i18n-attr="content:meta.ogTitle">
   <meta property="og:description" content="CV dan portofolio Shakti Puja Hariyanto, kreator konten digital di bidang teknologi dan AI." data-i18n-attr="content:meta.ogDescription">
   <meta property="og:locale" content="id_ID" data-i18n-attr="content:meta.ogLocale">
+  <meta property="og:image" content="assets/images/profile-light.png">
+  <meta property="og:image:width" content="864">
+  <meta property="og:image:height" content="1152">
+  <meta property="og:image:alt" content="Foto profil Shakti Puja Hariyanto" data-i18n-attr="content:hero.photoAlt">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Shakti Puja Hariyanto | CV & Portofolio" data-i18n-attr="content:meta.ogTitle">
+  <meta name="twitter:description" content="CV dan portofolio Shakti Puja Hariyanto, kreator konten digital di bidang teknologi dan AI." data-i18n-attr="content:meta.ogDescription">
+  <meta name="twitter:image" content="assets/images/profile-light.png">
   <title data-i18n="meta.title">Shakti Puja Hariyanto | CV & Portofolio</title>
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Shakti Puja Hariyanto",
+    "jobTitle": "Digital Content Creator",
+    "description": "Kreator konten digital di bidang teknologi, komputer, Microsoft Office, dan kecerdasan buatan (AI).",
+    "email": "mailto:pujahariyantoshakti@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Kab. Malang",
+      "addressRegion": "Jawa Timur",
+      "addressCountry": "ID"
+    },
+    "alumniOf": {
+      "@type": "EducationalOrganization",
+      "name": "SMK Pekerjaan Umum Malang"
+    },
+    "sameAs": [
+      "https://www.instagram.com/ghost_shakti.id/",
+      "https://www.tiktok.com/@bantuin.doc",
+      "https://youtube.com/@bantuindoc"
+    ]
+  }
+  </script>
   <script>
-    /* Phase 0: set theme, browser theme-color, and active portrait preload before first paint */
+    /* Phase 0: set theme, browser theme-color, canonical URL, and active portrait preload before first paint */
     (function () {
       var t; try { t = localStorage.getItem('theme'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -27,6 +61,17 @@
       p.href = t === 'dark' ? 'assets/images/profile-dark.webp' : 'assets/images/profile-light.avif';
       p.fetchPriority = 'high';
       document.head.appendChild(p);
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        var canonicalUrl = location.origin + location.pathname;
+        var can = document.createElement('link');
+        can.rel = 'canonical';
+        can.href = canonicalUrl;
+        var ogUrl = document.createElement('meta');
+        ogUrl.setAttribute('property', 'og:url');
+        ogUrl.content = canonicalUrl;
+        document.head.appendChild(can);
+        document.head.appendChild(ogUrl);
+      }
     })();
   </script>
   <link rel="stylesheet" href="css/style.css">
@@ -100,11 +145,11 @@
           <picture class="portrait-light">
             <source srcset="assets/images/profile-light.avif" type="image/avif">
             <source srcset="assets/images/profile-light.webp" type="image/webp">
-            <img src="assets/images/profile-light.png" width="864" height="1152" alt="Foto profil Shakti Puja Hariyanto" data-i18n-attr="alt:hero.photoAlt" fetchpriority="high" decoding="async">
+            <img src="assets/images/profile-light.png" width="864" height="1152" alt="Foto profil Shakti Puja Hariyanto" data-i18n-attr="alt:hero.photoAlt" decoding="async">
           </picture>
           <picture class="portrait-dark">
             <source srcset="assets/images/profile-dark.webp" type="image/webp">
-            <img src="assets/images/profile-dark.png" width="864" height="1152" alt="Foto profil Shakti Puja Hariyanto" data-i18n-attr="alt:hero.photoAlt" fetchpriority="low" decoding="async">
+            <img src="assets/images/profile-dark.png" width="864" height="1152" alt="Foto profil Shakti Puja Hariyanto" data-i18n-attr="alt:hero.photoAlt" decoding="async">
           </picture>
         </div>
         <div class="profile-caption"><strong>Shakti Puja Hariyanto</strong><span>Digital Content Creator · AI &amp; Digital Technology</span></div>
@@ -326,7 +371,7 @@
 
 <footer>
   <div class="container">
-    <span>© <span id="year">2026</span> Shakti Puja Hariyanto. <span data-i18n="footer.tag">Personal CV &amp; Portfolio.</span></span>
+    <span>© <span id="year">2026</span> Shakti Puja Hariyanto. <span data-i18n="footer.tag">CV &amp; Portofolio Pribadi.</span></span>
     <a href="#beranda" data-i18n="footer.top">Kembali ke atas ↑</a>
   </div>
 </footer>

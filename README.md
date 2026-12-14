@@ -35,6 +35,7 @@ Website CV dan portofolio pribadi **Shakti Puja Hariyanto**. Dibangun sebagai si
 ├── package.json                                       # Konfigurasi skrip lokal (dev, start, build, lint)
 ├── bun.lock                                           # Lockfile dependensi lokal (express)
 ├── metadata.json                                      # Metadata nama dan deskripsi aplikasi
+├── robots.txt                                         # Aturan perayapan mesin pencari
 ├── .gitignore                                         # Aturan berkas yang diabaikan Git
 └── README.md                                          # Dokumentasi repository
 ```
