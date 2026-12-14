@@ -13,18 +13,25 @@
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48">
   <script>
-    /* Phase 0: set theme and browser theme-color before first paint to avoid any theme flash */
+    /* Phase 0: set theme, browser theme-color, and active portrait preload before first paint */
     (function () {
       var t; try { t = localStorage.getItem('theme'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
       var m = document.querySelector('meta[name="theme-color"]');
       if (m) m.setAttribute('content', t === 'dark' ? '#0b1220' : '#f7f6f3');
+      var p = document.createElement('link');
+      p.rel = 'preload';
+      p.as = 'image';
+      p.type = t === 'dark' ? 'image/webp' : 'image/avif';
+      p.href = t === 'dark' ? 'assets/images/profile-dark.webp' : 'assets/images/profile-light.avif';
+      p.fetchPriority = 'high';
+      document.head.appendChild(p);
     })();
   </script>
-  <link rel="preload" as="image" href="assets/images/profile-light.avif" type="image/avif" fetchpriority="high">
   <link rel="stylesheet" href="css/style.css">
-  <noscript><style>.lang-switch,.theme-btn{display:none}</style></noscript>
+  <link rel="stylesheet" href="css/doodles.css" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/doodles.css"><style>.lang-switch,.theme-btn{display:none}</style></noscript>
 </head>
 <body>
 <a class="skip-link" href="#konten" data-i18n="skip">Lewati ke konten utama</a>
@@ -55,7 +62,7 @@
           <span data-i18n="lang.switchHint">Ganti ke English</span>
         </span>
       </div>
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="Mode gelap" data-i18n-attr="aria-label:nav.theme" aria-pressed="false">
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Aktifkan Dark Mode" aria-pressed="false">
         <span class="theme-glyph" aria-hidden="true">
           <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -318,7 +325,7 @@
 </dialog>
 
 <footer>
-  <div class="container" data-reveal>
+  <div class="container">
     <span>© <span id="year">2026</span> Shakti Puja Hariyanto. <span data-i18n="footer.tag">Personal CV &amp; Portfolio.</span></span>
     <a href="#beranda" data-i18n="footer.top">Kembali ke atas ↑</a>
   </div>

@@ -8,8 +8,31 @@
   var t = (window.i18n && window.i18n.t) || function (key, fallback) { return fallback; };
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+  var i18nHandlers = [];
+  var motionHandlers = [];
+
+  doc.addEventListener('i18n:change', function (e) {
+    for (var i = 0; i < i18nHandlers.length; i++) i18nHandlers[i](e);
+  });
+
+  reduceMotion.addEventListener('change', function (e) {
+    for (var i = 0; i < motionHandlers.length; i++) motionHandlers[i](e);
+  });
+
+  function onI18nChange(handler) {
+    i18nHandlers.push(handler);
+  }
+
   function onReducedMotionChange(handler) {
-    reduceMotion.addEventListener('change', handler);
+    motionHandlers.push(handler);
+  }
+
+  function readCssDurationMs(varName, fallback) {
+    var raw = getComputedStyle(root).getPropertyValue(varName).trim();
+    if (!raw) return fallback;
+    var val = parseFloat(raw);
+    if (!Number.isFinite(val) || val <= 0) return fallback;
+    return raw.slice(-2) === 'ms' ? val : (raw.slice(-1) === 's' ? val * 1000 : val);
   }
 
   function setSpotlightOrigin(container, target) {
@@ -38,7 +61,7 @@
         menuBtn.setAttribute('aria-label', open ? t('nav.menuClose', 'Tutup menu navigasi') : t('nav.menuOpen', 'Buka menu navigasi'));
       };
 
-      doc.addEventListener('i18n:change', function () { setMenu(nav.classList.contains('open')); });
+      onI18nChange(function () { setMenu(nav.classList.contains('open')); });
       menuBtn.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
       nav.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
       doc.addEventListener('click', function (e) { if (!e.target.closest('.topbar')) setMenu(false); });
@@ -222,7 +245,7 @@
       };
     }
 
-    doc.addEventListener('i18n:change', function (e) {
+    onI18nChange(function (e) {
       var detail = e.detail;
       if (!detail || !detail.prev || detail.prev === detail.lang) return;
       cancelScrambles(false);
@@ -255,7 +278,7 @@
     var themeBtn = doc.getElementById('themeBtn');
     if (!themeBtn) return;
 
-    var REVEAL_DURATION = 960;
+    var revealDuration = readCssDurationMs('--theme-dur', 960);
     var FALLBACK_TIMEOUT_PAD = 150;
     var LIQUID_MASK = [
       'radial-gradient(closest-side, #000 66%, rgba(0,0,0,0.82) 79%, rgba(0,0,0,0.34) 91%, transparent 100%)',
@@ -311,6 +334,7 @@
 
     var themeMeta = doc.querySelector('meta[name="theme-color"]');
     var currentTheme = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    var paperCache = {};
     var isTransitioning = false;
     var activeVt = null;
     var revealAnim = null;
@@ -324,10 +348,18 @@
     }
 
     function syncThemeControls() {
-      themeBtn.setAttribute('aria-pressed', String(currentTheme === 'dark'));
+      var isDark = currentTheme === 'dark';
+      themeBtn.setAttribute('aria-pressed', String(isDark));
+      themeBtn.setAttribute(
+        'aria-label',
+        isDark ? t('nav.themeToLight', 'Aktifkan Light Mode') : t('nav.themeToDark', 'Aktifkan Dark Mode')
+      );
       if (!themeMeta) return;
-      var paper = getComputedStyle(root).getPropertyValue('--paper').trim();
-      themeMeta.setAttribute('content', paper || (currentTheme === 'dark' ? '#0b1220' : '#f7f6f3'));
+      if (!paperCache[currentTheme]) {
+        var paper = getComputedStyle(root).getPropertyValue('--paper').trim();
+        if (paper) paperCache[currentTheme] = paper;
+      }
+      if (paperCache[currentTheme]) themeMeta.setAttribute('content', paperCache[currentTheme]);
     }
 
     function commitTheme(targetTheme, persist) {
@@ -435,7 +467,7 @@
         if (e.target === doc.body && e.propertyName === 'background-color') done();
       };
       doc.body.addEventListener('transitionend', fadeEndHandler);
-      fadeSafetyTimer = setTimeout(done, REVEAL_DURATION + FALLBACK_TIMEOUT_PAD);
+      fadeSafetyTimer = setTimeout(done, revealDuration + FALLBACK_TIMEOUT_PAD);
     }
 
     function requestThemeChange(targetTheme, persist) {
@@ -473,7 +505,7 @@
           revealAnim = root.animate(
             buildRevealKeyframes(origin, targetTheme === 'dark'),
             {
-              duration: REVEAL_DURATION,
+              duration: revealDuration,
               fill: 'both',
               pseudoElement: '::view-transition-new(root)'
             }
@@ -534,6 +566,7 @@
       }
     });
 
+    onI18nChange(syncThemeControls);
     syncThemeControls();
   }
 
@@ -566,19 +599,26 @@
     window.addEventListener('resize', onScroll);
     updateScrollUI();
 
-    var heroSec = doc.querySelector('.hero');
-    if (heroSec && 'IntersectionObserver' in window) {
-      var heroIo = new IntersectionObserver(function (entries) {
-        if (!reduceMotion.matches) heroSec.classList.toggle('is-paused', !entries[0].isIntersecting);
-      }, { threshold: 0 });
+    var ambientEls = [doc.querySelector('.hero'), doc.querySelector('.contact-box')].filter(Boolean);
+    if (ambientEls.length && 'IntersectionObserver' in window) {
+      var ambientIo = new IntersectionObserver(function (entries) {
+        if (reduceMotion.matches) return;
+        entries.forEach(function (entry) {
+          entry.target.classList.toggle('is-paused', !entry.isIntersecting);
+        });
+      }, { threshold: 0, rootMargin: '80px 0px' });
 
-      if (!reduceMotion.matches) heroIo.observe(heroSec);
+      var observeAmbient = function () {
+        ambientEls.forEach(function (el) { ambientIo.observe(el); });
+      };
+
+      if (!reduceMotion.matches) observeAmbient();
       onReducedMotionChange(function (e) {
         if (e.matches) {
-          heroIo.disconnect();
-          heroSec.classList.remove('is-paused');
+          ambientIo.disconnect();
+          ambientEls.forEach(function (el) { el.classList.remove('is-paused'); });
         } else {
-          heroIo.observe(heroSec);
+          observeAmbient();
         }
       });
     }
@@ -663,14 +703,46 @@
 
   /* ---------- Certificate PDF preview dialog ---------- */
   function initCertificateDialog() {
+    var CERT_PDF_URL = 'assets/documents/sertifikat-kompetensi.pdf';
     var dlg = doc.getElementById('certDialog');
     var certBody = doc.getElementById('certBody');
     var certClose = doc.getElementById('certClose');
     var certOpeners = doc.querySelectorAll('[data-cert-open]');
     if (!dlg || !certBody || !certClose || typeof dlg.showModal !== 'function') return;
 
+    var lastFocused = null;
+    var previewNodes = null;
+
     function canEmbed() {
       return window.matchMedia('(min-width:801px)').matches && !window.matchMedia('(pointer:coarse)').matches;
+    }
+
+    function ensurePreview() {
+      if (!previewNodes) {
+        var obj = doc.createElement('object');
+        obj.setAttribute('data', CERT_PDF_URL + '#view=FitH');
+        obj.setAttribute('type', 'application/pdf');
+
+        var fallback = doc.createElement('div');
+        fallback.className = 'cert-fallback';
+
+        var msg = doc.createElement('p');
+        var openLink = doc.createElement('a');
+        openLink.className = 'btn btn-primary';
+        openLink.href = CERT_PDF_URL;
+        openLink.target = '_blank';
+        openLink.rel = 'noopener';
+
+        fallback.append(msg, openLink);
+        obj.appendChild(fallback);
+        previewNodes = { obj: obj, msg: msg, openLink: openLink };
+      }
+
+      previewNodes.obj.setAttribute('aria-label', t('cert.previewLabel', 'Pratinjau sertifikat (PDF)'));
+      previewNodes.msg.textContent = t('cert.noPreview', 'Pratinjau PDF tidak didukung di browser ini.');
+      previewNodes.openLink.textContent = t('cert.open', 'Buka sertifikat ↗');
+
+      if (!certBody.firstChild) certBody.replaceChildren(previewNodes.obj);
     }
 
     function closeCert() {
@@ -681,21 +753,30 @@
       link.addEventListener('click', function (e) {
         if (!canEmbed()) return;
         e.preventDefault();
-        if (!certBody.firstChild) {
-          certBody.innerHTML =
-            '<object data="assets/documents/sertifikat-kompetensi.pdf#view=FitH" type="application/pdf" aria-label="' + t('cert.previewLabel', 'Pratinjau sertifikat (PDF)') + '">' +
-            '<div class="cert-fallback"><p>' + t('cert.noPreview', 'Pratinjau PDF tidak didukung di browser ini.') + '</p>' +
-            '<a class="btn btn-primary" href="assets/documents/sertifikat-kompetensi.pdf" target="_blank" rel="noopener">' + t('cert.open', 'Buka sertifikat ↗') + '</a></div></object>';
-        }
+        lastFocused = doc.activeElement instanceof HTMLElement ? doc.activeElement : link;
+        ensurePreview();
         dlg.showModal();
         doc.body.classList.add('modal-open');
+        certClose.focus({ preventScroll: true });
       });
     });
 
     certClose.addEventListener('click', closeCert);
     dlg.addEventListener('click', function (e) { if (e.target === dlg) closeCert(); });
-    dlg.addEventListener('close', function () { doc.body.classList.remove('modal-open'); });
-    doc.addEventListener('i18n:change', function () { certBody.innerHTML = ''; });
+    dlg.addEventListener('close', function () {
+      doc.body.classList.remove('modal-open');
+      if (lastFocused && typeof lastFocused.focus === 'function' && doc.contains(lastFocused)) {
+        lastFocused.focus({ preventScroll: true });
+      }
+      lastFocused = null;
+    });
+    onI18nChange(function () {
+      if (dlg.open) {
+        ensurePreview();
+      } else {
+        certBody.replaceChildren();
+      }
+    });
   }
 
   initYear();

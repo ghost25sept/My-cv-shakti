@@ -8,7 +8,8 @@ Website CV dan portofolio pribadi **Shakti Puja Hariyanto**. Dibangun sebagai si
 .
 ├── index.html                                         # Halaman utama (entry point GitHub Pages)
 ├── css/
-│   └── style.css                                      # Gaya utama, token tema, animasi, responsif, dan mode cetak
+│   ├── style.css                                      # Gaya utama, token tema & motion, animasi, responsif, dan mode cetak
+│   └── doodles.css                                    # 9 pola SVG doodle (kontak & keahlian), dimuat non-blocking
 ├── js/
 │   ├── i18n.js                                        # Kamus ID/EN, deteksi bahasa browser, dan tombol toggle bendera
 │   └── script.js                                      # Transisi tema Hybrid Liquid Ink + Radial Reveal, text scramble, scroll reveal, hover doodle, dan modal sertifikat
@@ -25,23 +26,25 @@ Website CV dan portofolio pribadi **Shakti Puja Hariyanto**. Dibangun sebagai si
 │   ├── videos/
 │   │   ├── word-hacks-ep002-daftar-isi.mp4            # Video showcase Word Hacks EP002
 │   │   ├── word-hacks-ep006-halaman-kosong.mp4        # Video showcase Word Hacks EP006
-│   │   └── bantuin-doc-promo.mp4                      # (Tambahkan secara manual jika berkas video promo tersedia)
+│   │   └── bantuin-doc-promo.mp4                      # Video promo layanan bantuin.doc
 │   └── documents/
 │       ├── cv-shakti-puja-hariyanto-id.pdf            # CV PDF versi Bahasa Indonesia
 │       ├── cv-shakti-puja-hariyanto-en.pdf            # CV PDF versi Bahasa Inggris
 │       └── sertifikat-kompetensi.pdf                  # Pratinjau & unduhan sertifikat kompetensi
 ├── server.js                                          # Server statis lokal (Node.js / Express, port 3000)
 ├── package.json                                       # Konfigurasi skrip lokal (dev, start, build, lint)
+├── bun.lock                                           # Lockfile dependensi lokal (express)
+├── metadata.json                                      # Metadata nama dan deskripsi aplikasi
 ├── .gitignore                                         # Aturan berkas yang diabaikan Git
 └── README.md                                          # Dokumentasi repository
 ```
 
 ## Fitur Utama
 
-- **Tema Terang & Gelap:** Tombol matahari/bulan di navbar dengan transisi *Hybrid Liquid Ink + Radial Reveal* tiga fase (View Transitions API dengan fallback *cross-fade*), adaptasi pencahayaan serta foto profil khusus Dark Mode, penyimpanan preferensi di `localStorage` (`theme`), dan mode cetak yang selalu terang.
-- **Dwi Bahasa (ID / EN):** Satu tombol bendera di navbar dengan tooltip melayang saat hover/fokus keyboard, animasi *text scramble* pada judul yang terlihat, deteksi awal dari `navigator.languages`, penyimpanan di `localStorage` (`lang`), serta pembaruan otomatis tautan unduhan CV dan metadata halaman.
-- **Sistem Motion:** Token durasi dan easing ada di `:root` (`--m-*` di `css/style.css`): micro 150ms, tombol 140ms, hover 180ms, kartu 220ms, menu/dialog 260ms, reveal 400ms. Hanya `transform` dan `opacity` yang jadi animasi utama. Reveal saat scroll memakai `IntersectionObserver` (sekali jalan, stagger 60ms), hero hanya berjalan sekali saat dimuat, dan tidak ada animasi ambient yang berjalan terus.
-- **Aksesibilitas & Performa:** Mendukung `prefers-reduced-motion`, navigasi keyboard, serta format gambar modern (AVIF/WebP dengan fallback PNG).
+- **Tema Terang & Gelap:** Tombol matahari/bulan di navbar dengan `aria-label` dinamis (`nav.themeToDark` / `nav.themeToLight`) dan `aria-pressed`, transisi *Hybrid Liquid Ink + Radial Reveal* tiga fase (`--theme-dur: 960ms`, View Transitions API dengan fallback *cross-fade*), adaptasi pencahayaan serta foto profil khusus Dark Mode, penyimpanan preferensi di `localStorage` (`theme`), dan mode cetak yang selalu terang.
+- **Dwi Bahasa (ID / EN):** Satu tombol bendera di navbar dengan tooltip melayang saat hover/fokus keyboard, animasi *text scramble* pada judul yang terlihat, deteksi awal dari `navigator.languages`, penyimpanan di `localStorage` (`lang`), serta pembaruan otomatis tautan unduhan CV, label aksesibilitas, dan metadata halaman.
+- **Sistem Motion:** Token kurva & durasi terpusat di `:root` (`css/style.css`: `--ease`, `--ease-out`, `--ease-cinematic`, `--theme-dur: 960ms`). Reveal saat scroll (`[data-reveal]`) memakai `IntersectionObserver` sekali jalan (`rise 1.28s`, stagger `125ms`), intro hero berjalan sekali saat dimuat (`rise`, `wordUp`, `reveal-clip`, `zoom-settle`), sedangkan animasi ambient halus (`drift` pada hero & kotak kontak) dijeda otomatis saat berada di luar viewport melalui `IntersectionObserver` (`.is-paused`) dan berhenti sepenuhnya pada mode `prefers-reduced-motion`.
+- **Aksesibilitas & Performa:** Mendukung `prefers-reduced-motion`, `prefers-reduced-transparency`, navigasi keyboard, manajemen fokus modal pratinjau sertifikat (fokus ke tombol tutup saat dibuka, pembaruan bahasa in-place tanpa memuat ulang PDF, dan pengembalian fokus ke pemicu saat ditutup), preload adaptif foto profil sesuai tema awal, pemuatan non-blocking `css/doodles.css`, serta format gambar modern (AVIF/WebP dengan fallback PNG).
 
 ## Menjalankan Secara Lokal
 
@@ -60,7 +63,7 @@ npm install
 npm start
 ```
 
-Buka `http://localhost:3000`.
+Buka `http://localhost:3000`. Pemeriksaan sintaks JS lokal dapat dijalankan dengan `npm run lint`.
 
 ## Publikasi GitHub Pages
 
