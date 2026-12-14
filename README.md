@@ -37,7 +37,8 @@ Website CV dan portofolio pribadi **Shakti Puja Hariyanto**. Dibangun sebagai si
 ├── metadata.json                                      # Metadata nama dan deskripsi aplikasi
 ├── robots.txt                                         # Aturan perayapan mesin pencari
 ├── .gitignore                                         # Aturan berkas yang diabaikan Git
-└── README.md                                          # Dokumentasi repository
+├── README.md                                          # Dokumentasi repository
+└── CHANGELOG.md                                       # Catatan riwayat perubahan proyek
 ```
 
 ## Fitur Utama

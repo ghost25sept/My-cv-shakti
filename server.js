@@ -13,6 +13,7 @@ const BLOCKED_FILES = new Set([
   '/bun.lock',
   '/metadata.json',
   '/README.md',
+  '/CHANGELOG.md',
 ]);
 
 app.disable('x-powered-by');
