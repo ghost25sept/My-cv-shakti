@@ -40,6 +40,7 @@ Website CV dan portofolio pribadi **Shakti Puja Hariyanto**. Dibangun sebagai si
 
 - **Tema Terang & Gelap:** Tombol matahari/bulan di navbar dengan transisi *Ink in Water* (menggunakan View Transitions API dengan fallback *cross-fade*), adaptasi pencahayaan serta foto profil khusus Dark Mode, penyimpanan preferensi di `localStorage` (`theme`), dan mode cetak yang selalu terang.
 - **Dwi Bahasa (ID / EN):** Satu tombol bendera di navbar dengan tooltip melayang saat hover/fokus keyboard, animasi *text scramble* pada judul yang terlihat, deteksi awal dari `navigator.languages`, penyimpanan di `localStorage` (`lang`), serta pembaruan otomatis tautan unduhan CV dan metadata halaman.
+- **Sistem Motion:** Token durasi dan easing ada di `:root` (`--m-*` di `css/style.css`): micro 150ms, tombol 140ms, hover 180ms, kartu 220ms, menu/dialog 260ms, reveal 400ms. Hanya `transform` dan `opacity` yang jadi animasi utama. Reveal saat scroll memakai `IntersectionObserver` (sekali jalan, stagger 60ms), hero hanya berjalan sekali saat dimuat, dan tidak ada animasi ambient yang berjalan terus.
 - **Aksesibilitas & Performa:** Mendukung `prefers-reduced-motion`, navigasi keyboard, serta format gambar modern (AVIF/WebP dengan fallback PNG).
 
 ## Menjalankan Secara Lokal
