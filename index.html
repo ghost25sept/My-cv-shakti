@@ -13,11 +13,13 @@
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48">
   <script>
-    /* Set the theme before first paint (saved choice, else system preference) to avoid a light-mode flash */
+    /* Phase 0: set theme and browser theme-color before first paint to avoid any theme flash */
     (function () {
       var t; try { t = localStorage.getItem('theme'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', t);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', t === 'dark' ? '#0b1220' : '#f7f6f3');
     })();
   </script>
   <link rel="preload" as="image" href="assets/images/profile-light.avif" type="image/avif" fetchpriority="high">
