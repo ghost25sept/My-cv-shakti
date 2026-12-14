@@ -473,30 +473,16 @@
   window.addEventListener('resize', onScroll);
   onScroll();
 
-  /* ---------- Hero glow/drift: pause infinite animations outside viewport ---------- */
-  var heroSec = doc.querySelector('.hero');
-  if (heroSec && 'IntersectionObserver' in window) {
-    var heroIo = new IntersectionObserver(function (entries) {
-      if (reduce.matches) return;
-      heroSec.classList.toggle('is-paused', !entries[0].isIntersecting);
-    }, { threshold: 0 });
-    if (!reduce.matches) heroIo.observe(heroSec);
-    reduce.addEventListener('change', function (e) {
-      if (e.matches) { heroIo.disconnect(); heroSec.classList.remove('is-paused'); }
-      else { heroIo.observe(heroSec); }
-    });
-  }
-
-  /* ---------- Reveal on scroll with staggered delay ---------- */
+  /* ---------- Reveal on scroll: items that enter together stagger by 60ms (max 5 steps); a lone item shows at once ---------- */
   var items = Array.prototype.slice.call(doc.querySelectorAll('[data-reveal]'));
-  items.forEach(function (el) {
-    var sibs = Array.prototype.filter.call(el.parentElement.children, function (c) { return c.hasAttribute('data-reveal'); });
-    el.style.setProperty('--d', Math.min(sibs.indexOf(el), 6) * 125 + 'ms');
-  });
   if ('IntersectionObserver' in window && !reduce.matches) {
     var io = new IntersectionObserver(function (entries) {
+      var n = 0;
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+        if (!entry.isIntersecting) return;
+        entry.target.style.setProperty('--d', Math.min(n++, 5) * 60 + 'ms');
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     items.forEach(function (el) { io.observe(el); });
@@ -568,7 +554,20 @@
     var canEmbed = function () {
       return window.matchMedia('(min-width:801px)').matches && !window.matchMedia('(pointer:coarse)').matches;
     };
-    var closeCert = function () { if (dlg.open) dlg.close(); };
+    var closing = false;
+    /* quick fade-out before the native close; Esc goes through the same path */
+    var closeCert = function () {
+      if (!dlg.open || closing) return;
+      if (reduce.matches) { dlg.close(); return; }
+      closing = true;
+      dlg.classList.add('is-closing');
+      setTimeout(function () {
+        dlg.classList.remove('is-closing');
+        closing = false;
+        if (dlg.open) dlg.close();
+      }, 160);
+    };
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); closeCert(); });
     Array.prototype.forEach.call(certOpeners, function (a) {
       a.addEventListener('click', function (e) {
         if (!canEmbed()) return; /* let the link open the PDF in a new tab */
